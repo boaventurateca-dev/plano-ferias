@@ -511,8 +511,10 @@ body.show-folha #folha{display:block}
             <div class="field" style="flex:1;min-width:160px"><label>Cliente</label><input id="v-cliente" placeholder="opcional"></div>
             <div class="field"><label>Tipo de pagamento</label><select id="v-pagamento">
               <option value="numerario">Dinheiro (com troco)</option>
+              <option value="multicaixa">Multicaixa (ATM)</option>
+              <option value="express">Multicaixa Express</option>
+              <option value="transferencia">Transferência multibanco</option>
               <option value="tpa">Cartão (TPA / Multibanco)</option>
-              <option value="transferencia">Transferência</option>
               <option value="credito">Crédito (pagar depois)</option>
               <option value="parcelada">Parcelada (prestações)</option>
             </select></div>
@@ -656,8 +658,10 @@ body.show-folha #folha{display:block}
             <div class="field"><label>Desconto (valor)</label><input type="number" id="ft-desc" min="0" step="0.01" value="0" style="width:120px"></div>
             <div class="field"><label>Pagamento</label><select id="ft-pagamento">
               <option value="numerario">Dinheiro</option>
+              <option value="multicaixa">Multicaixa (ATM)</option>
+              <option value="express">Multicaixa Express</option>
+              <option value="transferencia">Transferência multibanco</option>
               <option value="tpa">Cartão (TPA)</option>
-              <option value="transferencia">Transferência</option>
               <option value="credito">Crédito</option>
               <option value="parcelada">Parcelada</option>
             </select></div>
@@ -666,6 +670,18 @@ body.show-folha #folha{display:block}
             <div class="field"><label>&nbsp;</label><span class="hint" style="margin:0">Crédito/parcelado: <b>autorização do gerente</b>.</span></div>
           </div>
         </form>
+        <div class="row" style="align-items:flex-end;margin-top:4px">
+          <div class="field" style="flex:2;min-width:220px"><label>📷 Scan / foto da factura (opcional)</label>
+            <input type="file" id="ft-scan" accept="image/*" capture="environment" style="width:100%"></div>
+          <div class="field"><label>&nbsp;</label>
+            <button type="button" id="btn-ft-scan-limpar" style="display:none">Remover scan</button></div>
+          <div class="field" style="flex:2;min-width:200px"><span class="hint" style="margin:0">
+            Guarde a imagem do comprovativo — ela fica anexada à factura emitida e pode ser vista ou substituída depois.</span></div>
+        </div>
+        <div id="ft-scan-prev" style="display:none;margin-top:6px">
+          <img id="ft-scan-img" alt="Scan da factura" style="max-width:100%;max-height:190px;border:1px solid #cbd5e1;border-radius:8px;box-shadow:0 4px 12px rgba(15,23,42,.12)">
+        </div>
+        <input type="file" id="ft-scan-add" accept="image/*" capture="environment" style="display:none">
         <form class="f" id="form-ft-item">
           <div class="row">
             <div class="field" style="flex:1;min-width:180px"><label>Leitor de código de barras</label>
@@ -999,6 +1015,23 @@ body.show-folha #folha{display:block}
       <button id="btn-guard-limpar">🧹 Limpar registo</button>
       <span class="mut-txt" style="font-size:12px">Domínios de confiança (nuvem): <b id="guard-doms">—</b></span>
     </div>
+  </div>
+
+  <div class="panel">
+    <h3 style="margin-top:0">🔄 Sincronizar dados <span class="mut-txt" style="text-transform:none">— entre o ficheiro do computador e o site publicado</span></h3>
+    <p style="margin:0 0 8px;font-size:13px">
+      Cada endereço guarda os seus próprios dados: o <b>ficheiro local</b> e o <b>site publicado</b> (github.io) são locais diferentes,
+      por isso <b>não se actualizam sozinhos</b>. Para ter as mesmas informações nos dois, basta exportar num lado e importar no outro:
+    </p>
+    <ol style="margin:0 0 8px 18px;padding:0;font-size:13px;line-height:1.7">
+      <li>Em <b>Manutenção</b> (abaixo), clique em <b>⬇ Exportar cópia de segurança (JSON)</b> — fica guardado um ficheiro <code>plano-ferias-….json</code>.</li>
+      <li>Abra a aplicação noutro local (ficheiro ou site), entre como <b>administrador do sistema</b> e clique em <b>⬆ Importar cópia</b>, escolhendo esse ficheiro.</li>
+      <li>Pronto — os dados passam a ser iguais nos dois locais. Repita sempre que fizer alterações de parte a parte.</li>
+    </ol>
+    <p class="mut-txt" style="font-size:12px;margin-bottom:0">
+      Para sincronização <b>automática</b> e permanente entre todos os computadores, use a opção <b>☁️ Dados em comum (nuvem)</b> acima —
+      liga a aplicação a uma base de dados gratuita (Firebase) e todos os equipamentos com a mesma chave veem sempre os mesmos dados, sem exportações.
+    </p>
   </div>
 
   <div class="panel">
@@ -2529,6 +2562,8 @@ document.getElementById("btn-sal-csv").addEventListener("click",()=>{
 /* ================== CAIXA, VENDAS E CONTABILIDADE ================== */
 let carrinho = [];      /* linhas escolhidas antes de concluir a venda */
 let ftItens   = [];     /* linhas da factura em construção */
+let ftScan    = null;   /* imagem (dataURL) do scan/foto anexada à factura em construção */
+let scanAlvo  = null;   /* id da factura que está a receber um scan agora */
 let cvTab = "vendas";
 let vhDe = HOJE, vhAte = HOJE;
 let pdMes = new Date().getMonth()+1, pdAno = new Date().getFullYear();
@@ -2562,7 +2597,8 @@ function pintarCategorias(){
 }
 function acharProduto(id){ return listaProdutos().find(p=>p.id===id)||null; }
 function pagamentoNome(p){
-  return ({numerario:"Dinheiro",tpa:"Cartão (TPA)",transferencia:"Transferência",
+  return ({numerario:"Dinheiro",tpa:"Cartão (TPA)",multicaixa:"Multicaixa (ATM)",
+           express:"Multicaixa Express",transferencia:"Transferência multibanco",
            credito:"Crédito",parcelada:"Parcelada"})[p] || p || "—";
 }
 function pagamentoEhDinheiro(p){ return (p||val("v-pagamento"))==="numerario"; }
@@ -3304,6 +3340,88 @@ document.getElementById("btn-mv-csv").addEventListener("click",()=>{
 });
 
 /* ---------- FACTURAÇÃO ---------- */
+/* ---------- SCAN / FOTO DA FACTURA ---------- */
+/** Lê uma imagem (foto ou scan), reduz o tamanho e devolve um dataURL pronto a guardar */
+function lerScan(file, cb){
+  if(!file) return;
+  if(!/^image\//.test(file.type||"")) return alert("Escolha uma imagem da factura (JPG, PNG ou foto da câmara).");
+  const fr = new FileReader();
+  fr.onerror = ()=>alert("Não foi possível ler o ficheiro escolhido. Tente outra vez.");
+  fr.onload = ()=>{
+    const img = new Image();
+    img.onload = ()=>{
+      try{
+        const max = 1200;                                   /* lado maior → poupa espaço no navegador */
+        const esc = Math.min(1, max/Math.max(img.width||1, img.height||1));
+        const c = document.createElement("canvas");
+        c.width  = Math.max(1, Math.round((img.width||1)*esc));
+        c.height = Math.max(1, Math.round((img.height||1)*esc));
+        const ctx = c.getContext("2d");
+        ctx.fillStyle = "#fff"; ctx.fillRect(0,0,c.width,c.height);   /* fundo branco (evita transparência) */
+        ctx.drawImage(img,0,0,c.width,c.height);
+        cb(c.toDataURL("image/jpeg",0.75));
+      }catch(e){ cb(fr.result); }       /* se o canvas falhar, guarda a imagem original */
+    };
+    img.onerror = ()=>alert("Imagem inválida ou formato não suportado. Use JPG ou PNG.");
+    img.src = fr.result;
+  };
+  fr.readAsDataURL(file);
+}
+function mostrarScanNova(dataUrl){
+  const prev = document.getElementById("ft-scan-prev");
+  const img  = document.getElementById("ft-scan-img");
+  const btn  = document.getElementById("btn-ft-scan-limpar");
+  if(!prev||!img) return;
+  if(dataUrl){ img.src = dataUrl; prev.style.display=""; if(btn) btn.style.display=""; }
+  else { img.removeAttribute("src"); prev.style.display="none"; if(btn) btn.style.display="none"; }
+}
+function limparScanNova(){
+  ftScan = null;
+  const inp = document.getElementById("ft-scan"); if(inp) inp.value = "";
+  mostrarScanNova(null);
+}
+document.getElementById("ft-scan").addEventListener("change",e=>{
+  const f = e.target.files && e.target.files[0];
+  if(!f) return;
+  lerScan(f, url=>{ ftScan = url; mostrarScanNova(url); });
+});
+document.getElementById("btn-ft-scan-limpar").addEventListener("click",limparScanNova);
+/* anexar um scan a uma factura já emitida */
+document.getElementById("ft-scan-add").addEventListener("change",e=>{
+  const f = e.target.files && e.target.files[0];
+  const alvo = scanAlvo; scanAlvo = null; e.target.value = "";
+  if(!f || !alvo) return;
+  const fat = (db.faturas||[]).find(x=>x.id===alvo);
+  if(!fat) return;
+  if(!ehCaixa()) return;
+  lerScan(f, url=>{
+    fat.scan = url;
+    if(!confirm("Scan anexado à factura "+fat.numero+".\n\nClique em OK para guardar agora.")) { /* mesmo assim guardamos */ }
+    save(); renderCaixa();
+    alert("📷 Scan anexado à factura "+fat.numero+".");
+  });
+});
+/** Ver o scan de uma factura numa janela (modal) */
+function verScanFatura(id){
+  const f = (db.faturas||[]).find(x=>x.id===id); if(!f) return;
+  if(!f.scan) return;
+  const box = document.getElementById("modal-box");
+  box.innerHTML = `<h3>📷 Scan — ${esc(f.numero)}</h3>
+    <p class="hint" style="margin-top:0">${esc(f.cliente||"Consumidor final")} · ${fmt(f.data)} · ${num(Number(f.total)||0)} ${esc(moedaC())} · ${esc(pagamentoNome(f.pagamento))}</p>
+    <img src="${f.scan}" alt="Scan da factura ${esc(f.numero)}" style="max-width:100%;max-height:60vh;border:1px solid #cbd5e1;border-radius:8px;display:block;margin:0 auto">
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap">
+      <button type="button" id="scan-remover" class="danger">Remover scan</button>
+      <button type="button" id="scan-fechar">Fechar</button>
+    </div>`;
+  document.getElementById("modal").classList.add("on");
+  document.getElementById("scan-fechar").onclick = closeModal;
+  document.getElementById("scan-remover").onclick = ()=>{
+    if(!ehCaixa()) return;
+    if(!confirm("Remover o scan da factura "+f.numero+"?")) return;
+    delete f.scan; save(); closeModal(); renderCaixa();
+  };
+}
+
 function novoNumeroFatura(){
   const ano = new Date().getFullYear();
   const pref = "FT-"+ano+"-";
@@ -3362,13 +3480,29 @@ function renderCvFacturas(){
   const porPagar = emitidas.filter(f=>f.estado!=="paga").length;
   const creditoF = round2(emitidas.filter(f=>f.estado!=="paga" && pagamentoRequerAutorizacao(f.pagamento)).reduce((s,f)=>s+(Number(f.total)||0),0));
   const descF = round2(emitidas.reduce((s,f)=>s+(Number(f.desconto)||0),0));
+  /* totais por método de pagamento — o que entra em Multicaixa Express, transferência, etc. */
+  const porMetodo = {};
+  emitidas.forEach(f=>{
+    const k = f.pagamento || "numerario";
+    if(!porMetodo[k]) porMetodo[k] = {n:0, t:0, scan:0};
+    porMetodo[k].n++;
+    porMetodo[k].t = round2(porMetodo[k].t + (Number(f.total)||0));
+    if(f.scan) porMetodo[k].scan++;
+  });
+  const comScan = emitidas.filter(f=>f.scan).length;
+  const chips = Object.keys(porMetodo).sort((a,b)=>porMetodo[b].t-porMetodo[a].t).map(k=>{
+    const m = porMetodo[k];
+    return `<span class="badge b-aprov" style="margin:3px 4px 0 0;display:inline-block">${esc(pagamentoNome(k))}: ${m.n} · ${num(m.t)} ${esc(moedaC())}${m.scan?" · 📷 "+m.scan:""}</span>`;
+  }).join("");
   document.getElementById("cv-ft-resumo").innerHTML = `
     <div class="cards" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))">
       <div class="card blue"><div class="lbl">Facturas emitidas</div><div class="val">${emitidas.length}</div><div class="note">total ${num(totalF)} ${esc(moedaC())}</div></div>
       <div class="card orange"><div class="lbl">IVA cobrado</div><div class="val">${num(ivaF)}</div><div class="note">${esc(moedaC())} · taxa ${ivaPct()}%</div></div>
       <div class="card green"><div class="lbl">Por cobrar</div><div class="val">${porPagar}</div><div class="note">factura(s) não pagas</div></div>
       <div class="card red"><div class="lbl">Crédito / parcelado</div><div class="val">${num(creditoF)}</div><div class="note">${esc(moedaC())} por receber${descF?" · desc. −"+num(descF):""}</div></div>
-    </div>`;
+      <div class="card blue"><div class="lbl">📷 Com scan</div><div class="val">${comScan}</div><div class="note">factura(s) com imagem anexada</div></div>
+    </div>
+    <div style="margin-top:8px;font-size:12.5px"><span class="mut-txt">A receber por método:</span> ${chips||'<span class="mut-txt">—</span>'}</div>`;
 
   const t = document.getElementById("cv-facturas-tab");
   if(!fs.length){ t.innerHTML = `<p class="mut-txt">Ainda não há facturas emitidas.</p>`; return; }
@@ -3388,18 +3522,27 @@ function renderCvFacturas(){
       <td class="num"><b>${num(Number(f.total)||0)}</b></td>
       <td>${esc(pagamentoNome(f.pagamento)||"—")}${f.parcelas>0?`<div class="mut-txt" style="font-size:10.5px">${f.parcelas}× ${num(f.valorParcela||0)}</div>`:""}${f.autorizadoPor?`<div class="warn-txt" style="font-size:10.5px">✔ aut. ${esc(f.autorizadoPor)}</div>`:""}</td>
       <td>${st}</td>
+      <td style="white-space:nowrap">${f.scan
+        ? `<button class="sm" data-ver="${f.id}">📷 Ver</button>`
+        : `<button class="sm" data-scan="${f.id}" title="Anexar scan/foto desta factura">＋ Scan</button>`}</td>
       <td style="white-space:nowrap">
         ${f.estado==="emitida"?`<button class="sm ok" data-paga="${f.id}">Marcar paga</button> `:""}
         ${f.estado!=="anulada"?`<button class="sm danger" data-fanul="${f.id}">Anular</button>`:""}
       </td></tr>`;
   }).join("");
   t.innerHTML = `<table><tr><th>Número</th><th>Data</th><th>Cliente</th><th>NIF</th><th class="num">Itens</th>
-    <th class="num">Subtotal</th><th class="num">IVA</th><th class="num">Total</th><th>Pagamento</th><th>Estado</th><th>Ações</th></tr>${rows}</table>`;
+    <th class="num">Subtotal</th><th class="num">IVA</th><th class="num">Total</th><th>Pagamento</th><th>Estado</th><th>Scan</th><th>Ações</th></tr>${rows}</table>`;
   t.querySelectorAll("[data-paga]").forEach(b=>b.addEventListener("click",()=>{
     const f = db.faturas.find(x=>x.id===b.dataset.paga); if(!f) return;
     f.estado = "paga"; save(); renderCaixa();
   }));
   t.querySelectorAll("[data-fanul]").forEach(b=>b.addEventListener("click",()=>anularFatura(b.dataset.fanul)));
+  t.querySelectorAll("[data-scan]").forEach(b=>b.addEventListener("click",()=>{
+    if(!ehCaixa()) return;
+    scanAlvo = b.dataset.scan;
+    const inp = document.getElementById("ft-scan-add"); if(inp) inp.click();
+  }));
+  t.querySelectorAll("[data-ver]").forEach(b=>b.addEventListener("click",()=>verScanFatura(b.dataset.ver)));
 }
 document.getElementById("form-ft-item").addEventListener("submit",e=>{
   e.preventDefault();
@@ -3419,7 +3562,7 @@ document.getElementById("form-ft-item").addEventListener("submit",e=>{
   document.getElementById("ft-qtd").value = 1;
   renderCvFacturas();
 });
-document.getElementById("btn-ft-limpar").addEventListener("click",()=>{ ftItens=[]; renderCvFacturas(); });
+document.getElementById("btn-ft-limpar").addEventListener("click",()=>{ ftItens=[]; limparScanNova(); renderCvFacturas(); });
 document.getElementById("ft-pagamento").addEventListener("change",()=>renderCvFacturas());
 ["ft-desc-pct","ft-desc","ft-prest"].forEach(id=>document.getElementById(id).addEventListener("input",()=>renderCvFacturas()));
 document.getElementById("btn-ft-emitir").addEventListener("click",()=>{
@@ -3461,6 +3604,7 @@ function emitirFatura(pagamento, auth){
     bruto:bruto, desconto:desc, subtotal:sub, iva:iv, ivaPct:ivaPct(), total:total,
     pagamento:pagamento, parcelas:parcelas, valorParcela:valorParcela,
     autorizadoPor: auth?auth.por:null, autorizadoEm: auth?auth.em:null,
+    scan: ftScan || null,
     estado:"emitida", criado:HOJE, por:sessao?sessao.username:""
   };
   db.faturas.push(fatura);
@@ -3485,6 +3629,7 @@ function emitirFatura(pagamento, auth){
     movEstoque(l.produtoId,"saida",l.qtd,"Factura "+fatura.numero);
   });
   ftItens = [];
+  limparScanNova();
   const nEl = document.getElementById("ft-num"); if(nEl) nEl.value = "";
   save(); renderCaixa();
   alert("Factura "+fatura.numero+" emitida.\nCliente: "+cliente+"\nTotal: "+num(fatura.total)+" "+moedaC()+
@@ -3508,9 +3653,9 @@ function anularFatura(id){
 document.getElementById("btn-ft-print").addEventListener("click",()=>window.print());
 document.getElementById("btn-ft-csv").addEventListener("click",()=>{
   const rows = [["Facturas emitidas"],[],
-    ["Número","Data","Cliente","NIF","Itens","Subtotal","Desconto","IVA","IVA %","Total","Pagamento","Prestações","Autorizado por","Estado"]];
+    ["Número","Data","Cliente","NIF","Itens","Subtotal","Desconto","IVA","IVA %","Total","Pagamento","Prestações","Autorizado por","Estado","Scan"]];
   (db.faturas||[]).forEach(f=>rows.push([f.numero,fmt(f.data),f.cliente||"",f.nif||"",(f.itens||[]).length,
-    f.subtotal,f.desconto||0,f.iva,f.ivaPct,f.total,pagamentoNome(f.pagamento),f.parcelas||0,f.autorizadoPor||"",f.estado]));
+    f.subtotal,f.desconto||0,f.iva,f.ivaPct,f.total,pagamentoNome(f.pagamento),f.parcelas||0,f.autorizadoPor||"",f.estado,f.scan?"Sim":"Não"]));
   baixar("facturas-"+HOJE+".csv", csv(rows));
 });
 
