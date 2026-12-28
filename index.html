@@ -154,15 +154,22 @@ body.show-folha #folha{display:block}
 .folha .loc{text-align:right;font-size:12px;margin-top:20px}
 @media print{
   nav.tabs,nav.subtabs,header.top .topbar,button,.login-wrap{display:none!important}
-  body{background:#fff} section.view{display:none!important} section.view.on{display:block}
+  body{background:#fff}
+  section.view{display:none!important}
+  section.view.on{display:block!important}   /* sem !important perdia para a regra acima e não imprimia nada */
   body.show-folha header.top,body.show-folha nav,body.show-folha main,body.show-folha footer,body.show-folha .modal,body.show-folha .login-wrap{display:none!important}
   body.show-folha #folha{display:block!important;position:static;inset:auto;overflow:visible;background:#fff;padding:0;z-index:auto}
   #folha .folha-bar{display:none!important}
   .folha{border:0;padding:0;max-width:none}
   #tab-relatorio,#tab-pedidos,#tab-colab,#tab-saldos,#tab-faltas,#tab-salario,#tab-users,#tab-feriados,
-  #cv-vendas,#cv-produtos,#cv-estoque,#cv-facturas,#cv-produtividade,#cv-contabilidade,#cv-orcamento{overflow:visible!important}
+  #cv-vendas,#cv-produtos,#cv-estoque,#cv-facturas,#cv-produtividade,#cv-contabilidade,#cv-orcamento{overflow:visible!important;height:auto!important;max-height:none!important}
+  /* só os dados: campos de formulário, filtros e avisos não vão para o papel */
+  input,select,textarea,.field label,.hint,.perm-note,.shield-chip{display:none!important}
+  form.f,.panel:has(form.f){display:none!important}   /* painéis de preenchimento não se imprimem — só as tabelas e resumos */
   table{font-size:11px}
   th,td{padding:5px 6px}
+  tr,li,.card,.panel{break-inside:avoid}
+  thead{display:table-header-group}
   .g-toast{display:none!important}
 }
 /* ---------- Guardião anti-espião ---------- */
