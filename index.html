@@ -152,6 +152,20 @@ body.show-folha #folha{display:block}
 .folha .assin div{flex:1;text-align:center;border-top:1px solid #334155;padding-top:6px;font-size:11.5px}
 .folha .assin .nome{font-weight:600;margin-bottom:26px;font-size:12.5px}
 .folha .loc{text-align:right;font-size:12px;margin-top:20px}
+/* tabelas da folha da factura */
+.folha table.it{width:100%;border-collapse:collapse;font-size:12.5px;margin-bottom:12px}
+.folha table.it th,.folha table.it td{border:1px solid #94a3b8;padding:5px 7px;text-align:left;vertical-align:top}
+.folha table.it th{background:#f1f5f9;font-weight:600}
+.folha table.it th.num,.folha table.it td.num{text-align:right}
+.folha table.it tr.tot td{font-weight:700;background:#f8fafc}
+.folha table.it tr.sub td{background:#fcfcfd}
+.folha .scanimg{max-width:100%;max-height:330px;display:block;margin:12px auto;border:1px solid #cbd5e1}
+.folha .assinatura{display:flex;gap:26px;margin-top:44px}
+.folha .assinatura div{flex:1;text-align:center;border-top:1px solid #334155;padding-top:6px;font-size:11.5px}
+/* folha da factura — mesmo aspeto da folha de solicitação, mas própria */
+#folha-ft{display:none;position:fixed;inset:0;background:#eef2f7;overflow:auto;z-index:151;padding:16px}
+body.show-folha-ft #folha-ft{display:block}
+body.show-folha-ft{overflow:hidden}
 @media print{
   nav.tabs,nav.subtabs,header.top .topbar,button,.login-wrap{display:none!important}
   body{background:#fff}
@@ -159,7 +173,11 @@ body.show-folha #folha{display:block}
   section.view.on{display:block!important}   /* sem !important perdia para a regra acima e não imprimia nada */
   body.show-folha header.top,body.show-folha nav,body.show-folha main,body.show-folha footer,body.show-folha .modal,body.show-folha .login-wrap{display:none!important}
   body.show-folha #folha{display:block!important;position:static;inset:auto;overflow:visible;background:#fff;padding:0;z-index:auto}
-  #folha .folha-bar{display:none!important}
+  /* folha da factura: sai SÓ o documento da factura, nunca o ecrã */
+  body.show-folha-ft header.top,body.show-folha-ft nav,body.show-folha-ft main,body.show-folha-ft footer,
+  body.show-folha-ft .modal,body.show-folha-ft .login-wrap,body.show-folha-ft #folha,body.show-folha-ft #folha-ft .folha-bar{display:none!important}
+  body.show-folha-ft #folha-ft{display:block!important;position:static;inset:auto;overflow:visible;background:#fff;padding:0;z-index:auto}
+  #folha .folha-bar,#folha-ft .folha-bar{display:none!important}
   .folha{border:0;padding:0;max-width:none}
   #tab-relatorio,#tab-pedidos,#tab-colab,#tab-saldos,#tab-faltas,#tab-salario,#tab-users,#tab-feriados,
   #cv-vendas,#cv-produtos,#cv-estoque,#cv-facturas,#cv-produtividade,#cv-contabilidade,#cv-orcamento{overflow:visible!important;height:auto!important;max-height:none!important}
@@ -257,33 +275,33 @@ body.show-folha #folha{display:block}
     <div class="panel">
       <h3 style="margin-top:0">👤 Colaboradores</h3>
       <p class="mut-txt" style="font-size:13px;margin:4px 0 10px">Cadastro de pessoas: nome, cargo, função, serviço, departamento, data de admissão e salários.</p>
-      <button class="pri" onclick="irPara('colaboradores')">Abrir colaboradores</button>
+      <button class="pri" data-ir="colaboradores">Abrir colaboradores</button>
     </div>
     <div class="panel">
       <h3 style="margin-top:0">🎫 Pedidos de férias</h3>
       <p class="mut-txt" style="font-size:13px;margin:4px 0 10px">Aprovar e rejeitar pedidos, inclusive os que têm colisão no mesmo cargo/função/serviço/departamento.</p>
-      <button class="pri" onclick="irPara('pedidos')">Abrir pedidos</button>
+      <button class="pri" data-ir="pedidos">Abrir pedidos</button>
     </div>
     <div class="panel">
       <h3 style="margin-top:0">⚠️ Mapa de faltas</h3>
       <p class="mut-txt" style="font-size:13px;margin:4px 0 10px">Registar faltas justificadas (não descontam) e injustificadas (1 dia · meias 0,5).</p>
-      <button class="pri" onclick="irPara('faltas')">Abrir mapa de faltas</button>
+      <button class="pri" data-ir="faltas">Abrir mapa de faltas</button>
     </div>
     <div class="panel">
       <h3 style="margin-top:0">🧮 Saldos e relatórios</h3>
       <p class="mut-txt" style="font-size:13px;margin:4px 0 10px">Saldos de férias de cada colaborador e relatório completo de pedidos do ano.</p>
-      <button onclick="irPara('saldos')">Ver saldos</button>
-      <button onclick="irPara('relatorio')" style="margin-left:6px">Ver relatório</button>
+      <button data-ir="saldos">Ver saldos</button>
+      <button data-ir="relatorio" style="margin-left:6px">Ver relatório</button>
     </div>
     <div class="panel">
       <h3 style="margin-top:0">🎉 Feriados</h3>
       <p class="mut-txt" style="font-size:13px;margin:4px 0 10px">Definir feriados do ano — não contam como dias úteis de férias.</p>
-      <button onclick="irPara('feriados')">Gerir feriados</button>
+      <button data-ir="feriados">Gerir feriados</button>
     </div>
     <div class="panel">
       <h3 style="margin-top:0">🏪 Caixa e vendas</h3>
       <p class="mut-txt" style="font-size:13px;margin:4px 0 10px">Operação da caixa: vendas, produtos, estoque e facturação.</p>
-      <button onclick="irPara('caixa')">Abrir caixa</button>
+      <button data-ir="caixa">Abrir caixa</button>
     </div>
   </div>
 </section>
@@ -798,6 +816,18 @@ body.show-folha #folha{display:block}
           <div class="field"><label>Motivo *</label><input id="or-motivo" required placeholder="ex.: suprimento, pagamento a fornecedor, troco, transporte…"></div>
           <div class="field"><label>Quem</label><input id="or-quem" placeholder="quem realizou o movimento"></div>
         </form>
+        <div class="row" style="align-items:flex-end;margin-top:4px">
+          <div class="field" style="flex:2;min-width:220px"><label>📷 Scan / foto do comprovativo (opcional)</label>
+            <input type="file" id="or-scan" accept="image/*" capture="environment" style="width:100%"></div>
+          <div class="field"><label>&nbsp;</label>
+            <button type="button" id="btn-orc-scan-limpar" style="display:none">Remover scan</button></div>
+          <div class="field" style="flex:2;min-width:200px"><span class="hint" style="margin:0">
+            Guarde a imagem do comprovativo — fica anexada ao movimento e pode ser vista ou substituída depois.</span></div>
+        </div>
+        <div id="or-scan-prev" style="display:none;margin-top:6px">
+          <img id="or-scan-img" alt="Scan do movimento" style="max-width:100%;max-height:190px;border:1px solid #cbd5e1;border-radius:8px;box-shadow:0 4px 12px rgba(15,23,42,.12)">
+        </div>
+        <input type="file" id="or-scan-add" accept="image/*" capture="environment" style="display:none">
         <p class="mut-txt" style="font-size:12px;margin-bottom:0">
           <b>Motivo</b> é obrigatório. <b>Quem</b> é preenchido com o utilizador em sessão e pode ser alterado se o movimento for registado por conta de outra pessoa.
         </p>
@@ -1070,6 +1100,16 @@ body.show-folha #folha{display:block}
     <span class="mut-txt" style="font-size:12px">Na janela de impressão escolha “Guardar como PDF” para descarregar o documento.</span>
   </div>
   <div class="folha" id="folha-body"></div>
+</div>
+
+<!-- folha da factura (impressão / PDF) — só o documento, não o ecrã -->
+<div id="folha-ft">
+  <div class="folha-bar">
+    <button class="pri" id="folhaf-print">🖨 Imprimir / Guardar como PDF</button>
+    <button id="folhaf-close">Fechar</button>
+    <span class="mut-txt" style="font-size:12px">Sai apenas a factura (empresa, número, itens e totais).</span>
+  </div>
+  <div class="folha" id="folha-ft-body"></div>
 </div>
 
 <div class="login-wrap" id="login-wrap">
@@ -1465,6 +1505,15 @@ function irPara(v){
   document.querySelectorAll("section.view").forEach(s=>s.classList.toggle("on", s.id==="v-"+v));
   window.scrollTo({top:0});
 }
+/* Navegação por data-ir (substitui onclick inline).
+   A CSP da aplicação não permite handlers inline — por isso os botões da
+   Secção RH usam data-ir e são ligados aqui, via escuta delegada. */
+document.addEventListener("click", e=>{
+  const b = e.target && e.target.closest ? e.target.closest("[data-ir]") : null;
+  if(!b) return;
+  e.preventDefault();
+  irPara(b.dataset.ir);
+});
 function aplicarPermissoes(){
   const admin = ehAdmin();
   const sistema = ehAdminSistema();
@@ -1926,6 +1975,18 @@ function openColabModal(id){
   };
 }
 function closeModal(){ document.getElementById("modal").classList.remove("on"); }
+/* abre o modal com o HTML dado (usado pela folha do comprovativo) */
+function openModal(html){
+  document.getElementById("modal-box").innerHTML = html;
+  document.getElementById("modal").classList.add("on");
+}
+/* qualquer botão com data-modalclose fecha o modal (a CSP não permite onclick inline) */
+document.addEventListener("click", e=>{
+  const b = e.target && e.target.closest ? e.target.closest("[data-modalclose]") : null;
+  if(!b) return;
+  e.preventDefault();
+  closeModal();
+});
 
 /* ================== PEDIDOS ================== */
 function analisePedido(){
@@ -2571,6 +2632,8 @@ let carrinho = [];      /* linhas escolhidas antes de concluir a venda */
 let ftItens   = [];     /* linhas da factura em construção */
 let ftScan    = null;   /* imagem (dataURL) do scan/foto anexada à factura em construção */
 let scanAlvo  = null;   /* id da factura que está a receber um scan agora */
+let orcScan    = null;   /* imagem (dataURL) do scan anexado ao movimento de orçamento em construção */
+let orcScanAlvo= null;   /* id do movimento que está a receber um scan agora */
 let cvTab = "vendas";
 let vhDe = HOJE, vhAte = HOJE;
 let pdMes = new Date().getMonth()+1, pdAno = new Date().getFullYear();
@@ -3429,6 +3492,70 @@ function verScanFatura(id){
   };
 }
 
+/* ---------- scan do movimento de orçamento ---------- */
+function mostrarOrcScan(dataUrl){
+  orcScan = dataUrl;
+  const img = document.getElementById("or-scan-img");
+  const prev = document.getElementById("or-scan-prev");
+  const limpar = document.getElementById("btn-orc-scan-limpar");
+  if(img) img.src = dataUrl;
+  if(prev) prev.style.display = "";
+  if(limpar) limpar.style.display = "";
+}
+function limparOrcScan(){
+  orcScan = null; orcScanAlvo = null;
+  const prev = document.getElementById("or-scan-prev");
+  const img = document.getElementById("or-scan-img");
+  const limpar = document.getElementById("btn-orc-scan-limpar");
+  const inp = document.getElementById("or-scan");
+  const add = document.getElementById("or-scan-add");
+  if(prev) prev.style.display = "none";
+  if(img) img.removeAttribute("src");
+  if(limpar) limpar.style.display = "none";
+  if(inp) inp.value = "";
+  if(add) add.value = "";
+}
+function verScanOrcamento(id){
+  const o = (db.orcamento||[]).find(x=>x.id===id);
+  if(!o || !o.scan) return;
+  const M = moedaC();
+  const conteudo = `
+    <div style="text-align:center;margin-bottom:10px">
+      <b>Comprovativo</b><div class="mut-txt" style="font-size:12.5px">${fmt(o.data)} · ${esc(o.motivo||"")} · ${o.tipo==="entrada"?"+":"−"}${num(Number(o.valor)||0)} ${esc(M)}</div>
+    </div>
+    <div style="text-align:center;background:#fff;border:1px solid #cbd5e1;border-radius:8px;padding:6px">
+      <img src="${o.scan}" alt="Scan do movimento" style="max-width:100%;max-height:56vh">
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap">
+      <button class="pri" data-orcprintscan="${o.id}">🖨 Imprimir comprovativo</button>
+      ${ehAdmin()||soCaixa()||podeAceder("caixa")?`<button class="danger" data-orcdelscan="${o.id}">Remover scan</button>`:""}
+      <button data-modalclose>Fechar</button>
+    </div>`;
+  openModal(conteudo);
+  const pb = document.querySelector("[data-orcprintscan]");
+  if(pb) pb.addEventListener("click",()=>{
+    const m = document.getElementById("modal-box");
+    if(!m) return;
+    const w = window.open("", "_blank");
+    if(!w) return alert("Permita as janelas pop-up para imprimir.");
+    w.document.write(`<html><head><title>Comprovativo</title><style>body{font-family:Arial,sans-serif;text-align:center;padding:14px}img{max-width:100%;max-height:78vh;border:1px solid #ccc}button{padding:8px 16px;font-size:14px}</style></head><body>
+      <img id="scanimg" src="${o.scan}" alt="Comprovativo">
+      <div style="margin-top:10px"><button id="btnprint">🖨 Imprimir</button></div>
+    </body></html>`);
+    w.document.close();
+    /* sem handlers inline: a CSP (herdada) bloqueia-os — ligamos via JS */
+    const bp = w.document.getElementById("btnprint");
+    if(bp) bp.onclick = ()=>w.print();
+    const im = w.document.getElementById("scanimg");
+    if(im && !im.complete) im.onload = ()=>{ try{ w.focus(); }catch(e){} };
+  });
+  const db2 = document.querySelector("[data-orcdelscan]");
+  if(db2) db2.addEventListener("click",()=>{
+    if(!confirm("Remover o scan deste movimento?")) return;
+    delete o.scan; save(); closeModal(); renderCaixa();
+  });
+}
+
 function novoNumeroFatura(){
   const ano = new Date().getFullYear();
   const pref = "FT-"+ano+"-";
@@ -3533,6 +3660,7 @@ function renderCvFacturas(){
         ? `<button class="sm" data-ver="${f.id}">📷 Ver</button>`
         : `<button class="sm" data-scan="${f.id}" title="Anexar scan/foto desta factura">＋ Scan</button>`}</td>
       <td style="white-space:nowrap">
+        <button class="sm" data-fprint="${f.id}" title="Imprimir esta factura">🖨</button>
         ${f.estado==="emitida"?`<button class="sm ok" data-paga="${f.id}">Marcar paga</button> `:""}
         ${f.estado!=="anulada"?`<button class="sm danger" data-fanul="${f.id}">Anular</button>`:""}
       </td></tr>`;
@@ -3550,6 +3678,10 @@ function renderCvFacturas(){
     const inp = document.getElementById("ft-scan-add"); if(inp) inp.click();
   }));
   t.querySelectorAll("[data-ver]").forEach(b=>b.addEventListener("click",()=>verScanFatura(b.dataset.ver)));
+  t.querySelectorAll("[data-fprint]").forEach(b=>b.addEventListener("click",()=>{
+    const f = db.faturas.find(x=>x.id===b.dataset.fprint); if(!f) return;
+    abrirFolhaFatura(f);
+  }));
 }
 document.getElementById("form-ft-item").addEventListener("submit",e=>{
   e.preventDefault();
@@ -3657,7 +3789,14 @@ function anularFatura(id){
   });
   save(); renderCaixa();
 }
-document.getElementById("btn-ft-print").addEventListener("click",()=>window.print());
+document.getElementById("btn-ft-print").addEventListener("click",()=>{
+  /* imprime SÓ a factura (carrinho + empresa + número), não o ecrã todo */
+  if(!ftItens.length){
+    alert("Não há itens na factura em preparação.\\n\\nAdicione produtos primeiro, ou use o botão 🖨 da linha da factura que deseja imprimir.");
+    return;
+  }
+  abrirFolhaFatura(null);
+});
 document.getElementById("btn-ft-csv").addEventListener("click",()=>{
   const rows = [["Facturas emitidas"],[],
     ["Número","Data","Cliente","NIF","Itens","Subtotal","Desconto","IVA","IVA %","Total","Pagamento","Prestações","Autorizado por","Estado","Scan"]];
@@ -3931,18 +4070,28 @@ function renderCvOrcamento(){
     const rows = lista.map(o=>{
       const sinal = o.tipo==="entrada"
         ? '<span class="badge b-aprov">Entrada</span>' : '<span class="badge b-rej">Saída</span>';
+      const scan = o.scan
+        ? `<button class="sm ok" data-oscanver="${o.id}">📷 Ver</button> <button class="sm" data-oscanadd="${o.id}" title="Substituir comprovativo">＋ Scan</button>`
+        : `<button class="sm" data-oscanadd="${o.id}" title="Anexar comprovativo">＋ Scan</button>`;
       return `<tr><td style="white-space:nowrap">${fmt(o.data)}</td><td>${sinal}</td>
         <td>${esc(o.motivo||"—")}</td>
         <td>${esc(o.por||"—")}</td>
         <td class="num ${o.tipo==="entrada"?"ok-txt":"err-txt"}">${o.tipo==="entrada"?"+":"−"}${num(Number(o.valor)||0)}</td>
+        <td style="white-space:nowrap">${scan}</td>
         <td><button class="sm danger" data-odel="${o.id}">Eliminar</button></td></tr>`;
     }).join("");
     const eL = round2(lista.filter(o=>o.tipo==="entrada").reduce((s,o)=>s+(Number(o.valor)||0),0));
     const sL = round2(lista.filter(o=>o.tipo==="saida").reduce((s,o)=>s+(Number(o.valor)||0),0));
-    t.innerHTML = `<table><tr><th>Data</th><th>Tipo</th><th>Motivo</th><th>Quem</th><th class="num">Valor</th><th></th></tr>${rows}
+    t.innerHTML = `<table><tr><th>Data</th><th>Tipo</th><th>Motivo</th><th>Quem</th><th class="num">Valor</th><th>Scan</th><th></th></tr>${rows}
       <tr style="background:#f8fafc;font-weight:700"><td colspan="2">Totais (${lista.length})</td>
         <td class="ok-txt">Entradas ${num(eL)}</td><td class="err-txt">Saídas ${num(sL)}</td>
-        <td class="num ${round2(eL-sL)<0?"err-txt":"ok-txt"}">${round2(eL-sL)<0?"−":""}${num(Math.abs(round2(eL-sL)))}</td><td></td></tr></table>`;
+        <td class="num ${round2(eL-sL)<0?"err-txt":"ok-txt"}">${round2(eL-sL)<0?"−":""}${num(Math.abs(round2(eL-sL)))}</td><td></td><td></td></tr></table>`;
+    t.querySelectorAll("[data-oscanver]").forEach(b=>b.addEventListener("click",()=>verScanOrcamento(b.dataset.oscanver)));
+    t.querySelectorAll("[data-oscanadd]").forEach(b=>b.addEventListener("click",()=>{
+      orcScanAlvo = b.dataset.oscanadd;
+      const inp = document.getElementById("or-scan-add");
+      if(inp) inp.click();
+    }));
     t.querySelectorAll("[data-odel]").forEach(b=>b.addEventListener("click",()=>{
       if(!ehAdmin()) return;
       if(!confirm("Eliminar este movimento de caixa?")) return;
@@ -3960,16 +4109,37 @@ document.getElementById("form-orc").addEventListener("submit",e=>{
   if(valor<=0) return alert("Indique o valor do movimento.");
   const quem = (val("or-quem")||"").trim() || (sessao?sessao.username:"");
   if(!Array.isArray(db.orcamento)) db.orcamento = [];   /* protecção: bases de dados antigas sem a lista */
+  const temScan = !!orcScan;
   db.orcamento.push({
     id:uid(), data: val("or-data")||HOJE, tipo: val("or-tipo")==="saida"?"saida":"entrada",
-    motivo, valor:round2(valor), por:quem, criado:HOJE
+    motivo, valor:round2(valor), por:quem, criado:HOJE, scan: orcScan || null
   });
   save();
+  limparOrcScan();
   document.getElementById("or-valor").value = "";
   document.getElementById("or-motivo").value = "";
   if(document.getElementById("or-data")) document.getElementById("or-data").value = HOJE;
   renderCaixa();
-  alert("✅ Movimento registado ("+(val("or-tipo")==="saida"?"saída":"entrada")+" de "+num(round2(valor))+").");
+  alert("✅ Movimento registado ("+(val("or-tipo")==="saida"?"saída":"entrada")+" de "+num(round2(valor))+")."+(temScan?"\n📷 Comprovativo anexado.":""));
+});
+/* scan do orçamento: escolher imagem, remover e anexar a movimentos já registados */
+document.getElementById("or-scan").addEventListener("change", e=>{
+  const f = e.target.files && e.target.files[0];
+  if(!f) return;
+  lerScan(f, d=>{ mostrarOrcScan(d); e.target.value=""; });
+});
+document.getElementById("btn-orc-scan-limpar").addEventListener("click", limparOrcScan);
+document.getElementById("or-scan-add").addEventListener("change", e=>{
+  const f = e.target.files && e.target.files[0];
+  if(!f) return;
+  const alvo = orcScanAlvo; orcScanAlvo = null; e.target.value = "";
+  if(!alvo) return;
+  lerScan(f, d=>{
+    const o = (db.orcamento||[]).find(x=>x.id===alvo);
+    if(!o) return;
+    o.scan = d; save(); renderCaixa();
+    alert("📷 Comprovativo anexado ao movimento.");
+  });
 });
 document.getElementById("btn-or-mes").addEventListener("click",()=>{
   orcDe = HOJE.slice(0,7)+"-01"; orcAte = HOJE;
@@ -4729,6 +4899,110 @@ document.getElementById("btn-bulk").addEventListener("click",()=>{
 document.getElementById("folha-print").addEventListener("click",()=>window.print());
 document.getElementById("folha-close").addEventListener("click",fecharFolha);
 window.addEventListener("afterprint",()=>document.body.classList.remove("show-folha"));
+
+/* ---------- folha da FACTURA — imprime só o documento, não o ecrã ---------- */
+function fecharFolhaFatura(){ document.body.classList.remove("show-folha-ft"); }
+function nomeColabDe(id){
+  if(!id) return "";
+  const c = (db.colaboradores||[]).find(x=>x.id===id);
+  return c ? (c.nome||"") : "";
+}
+/* f = factura emitida; null = factura em preparação (o carrinho) */
+function abrirFolhaFatura(f){
+  const cfg = db.config || {};
+  const empresa = String(cfg.empresa||"").trim();
+  const titulo = empresa || String(cfg.nomeApp||"").trim() || "Factura";
+  const contacto = (cfg.login && cfg.login.contacto) ? String(cfg.login.contacto).trim() : "";
+
+  let numero, data, cliente, nif, vendedor, pagamento, parcelas, valorParcela,
+      bruto, desc, sub, iv, pctIva, total, itens, estado, scan, autorizadoPor, emitidoPor;
+
+  if(f){
+    numero = f.numero; data = f.data; cliente = f.cliente||"Consumidor final"; nif = f.nif||"";
+    vendedor = nomeColabDe(f.colabId); pagamento = f.pagamento||"numerario";
+    parcelas = Number(f.parcelas)||0; valorParcela = Number(f.valorParcela)||0;
+    bruto = Number(f.bruto)||0; desc = Number(f.desconto)||0; sub = Number(f.subtotal)||0;
+    iv = Number(f.iva)||0; pctIva = (f.ivaPct!==undefined && f.ivaPct!==null) ? Number(f.ivaPct) : ivaPct();
+    total = Number(f.total)||0; itens = Array.isArray(f.itens)?f.itens:[];
+    estado = f.estado; scan = f.scan||null; autorizadoPor = f.autorizadoPor||null;
+    emitidoPor = f.por||"";
+  }else{
+    numero = (val("ft-num")||"").trim() || novoNumeroFatura();
+    data = val("ft-data") || HOJE;
+    cliente = (val("ft-cliente")||"").trim() || "Consumidor final";
+    nif = (val("ft-nif")||"").trim();
+    vendedor = nomeColabDe(val("ft-vendedor"));
+    pagamento = val("ft-pagamento") || "numerario";
+    parcelas = pagamento==="parcelada" ? Math.max(2, parseInt(val("ft-prest"),10)||3) : 0;
+    bruto = round2(ftItens.reduce((s,l)=>s+l.qtd*l.preco,0));
+    const pct = Math.max(0, Math.min(100, Number(val("ft-desc-pct"))||0));
+    const vlr = Math.max(0, Number(val("ft-desc"))||0);
+    desc = round2(Math.min(bruto, bruto*pct/100 + vlr));
+    sub = round2(bruto - desc);
+    pctIva = ivaPct();
+    iv = round2(sub*pctIva/100);
+    total = round2(sub+iv);
+    valorParcela = parcelas ? round2(total/parcelas) : 0;
+    itens = ftItens.map(l=>Object.assign({},l));
+    estado = "preparacao"; scan = ftScan || null; autorizadoPor = null; emitidoPor = sessao?sessao.username:"";
+  }
+
+  const M = moedaC();
+  const linhas = itens.map((l,i)=>`<tr>
+      <td>${i+1}</td>
+      <td>${esc(l.nome)}</td>
+      <td class="num">${num(l.qtd)}</td>
+      <td class="num">${num(l.preco)}</td>
+      <td class="num"><b>${num(round2(l.qtd*l.preco))}</b></td></tr>`).join("")
+    || `<tr><td colspan="5" style="text-align:center;color:#64748b">Sem itens</td></tr>`;
+
+  const estTxt = estado==="paga" ? '<span class="estado ok">✅ PAGA</span>'
+    : estado==="anulada" ? '<span class="estado rej">❌ ANULADA</span>'
+    : estado==="emitida" ? '<span class="estado pend">⏳ POR COBRAR</span>'
+    : '<span class="estado pend">✍ EM PREPARAÇÃO — ainda não emitida</span>';
+
+  const pagLinhas = [
+    `<tr><td class="k">Pagamento</td><td>${esc(pagamentoNome(pagamento)||"—")}</td></tr>`,
+    parcelas?`<tr><td class="k">Prestações</td><td>${parcelas} × ${num(valorParcela)} ${esc(M)}</td></tr>`:"",
+    autorizadoPor?`<tr><td class="k">Autorização</td><td>✔ ${esc(autorizadoPor)}</td></tr>`:"",
+    emitidoPor?`<tr><td class="k">Emitido por</td><td>${esc(emitidoPor)}</td></tr>`:""
+  ].join("");
+
+  document.getElementById("folha-ft-body").innerHTML = `
+    <h1>${esc(estado==="preparacao"?"FACTURA (preparação)":"FACTURA "+numero)}</h1>
+    <h2>${esc(titulo)}</h2>
+    ${contacto?`<div class="ref">${esc(contacto)}</div>`:`<div class="ref">&nbsp;</div>`}
+    ${estTxt}
+    <table class="k">
+      <tr><td class="k">Número</td><td><b>${esc(numero)}</b></td></tr>
+      <tr><td class="k">Data</td><td>${esc(fmt(data))}</td></tr>
+      <tr><td class="k">Cliente</td><td>${esc(cliente)}${nif?` · NIF ${esc(nif)}`:""}</td></tr>
+      ${vendedor?`<tr><td class="k">Vendedor</td><td>${esc(vendedor)}</td></tr>`:""}
+      ${pagLinhas}
+    </table>
+    <table class="it">
+      <tr><th style="width:26px">#</th><th>Produto / serviço</th><th class="num">Qtd</th><th class="num">Preço</th><th class="num">Total</th></tr>
+      ${linhas}
+      <tr class="sub"><td colspan="4" class="num">Subtotal (bruto)</td><td class="num">${num(bruto)}</td></tr>
+      ${desc>0?`<tr class="sub"><td colspan="4" class="num">Desconto / benefício</td><td class="num">−${num(desc)}</td></tr>`:""}
+      <tr class="sub"><td colspan="4" class="num">Base tributável</td><td class="num">${num(sub)}</td></tr>
+      ${pctIva?`<tr class="sub"><td colspan="4" class="num">IVA ${pctIva}%</td><td class="num">${num(iv)}</td></tr>`:""}
+      <tr class="tot"><td colspan="4" class="num">TOTAL A PAGAR</td><td class="num">${num(total)} ${esc(M)}</td></tr>
+      ${parcelas?`<tr class="sub"><td colspan="4" class="num">Parcelado em ${parcelas} prestações de</td><td class="num">${num(valorParcela)} ${esc(M)}</td></tr>`:""}
+    </table>
+    ${scan?`<div style="text-align:center"><div class="ref" style="margin-bottom:4px">Comprovativo anexado</div>
+      <img class="scanimg" src="${scan}" alt="Comprovativo"></div>`:""}
+    <div class="assinatura">
+      <div><div class="nome">${esc(cliente)}</div>Assinatura do cliente</div>
+      <div><div class="nome">${esc(emitidoPor||"—")}</div>Emitido por</div>
+    </div>
+    <div class="loc">Documento gerado por ${esc(titulo)} · ${esc(fmt(HOJE))}</div>`;
+
+  document.body.classList.add("show-folha-ft");
+}
+document.getElementById("folhaf-print").addEventListener("click",()=>window.print());
+document.getElementById("folhaf-close").addEventListener("click",fecharFolhaFatura);
+window.addEventListener("afterprint",()=>document.body.classList.remove("show-folha-ft"));
 document.getElementById("r-ano").addEventListener("change",e=>{ relAno=e.target.value; renderRelatorio(); });
 document.getElementById("r-estado").addEventListener("change",e=>{ relEstado=e.target.value; renderRelatorio(); });
 document.getElementById("r-colab").addEventListener("change",()=>renderRelatorio());
