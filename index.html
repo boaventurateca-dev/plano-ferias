@@ -926,14 +926,15 @@ body.show-folha-ft{overflow:hidden}
       <h3 style="margin-top:0">💸 Fluxo de caixa da produção <span class="mut-txt" style="font-weight:400" id="pr-fluxo-mes"></span></h3>
       <form class="f" id="form-pr-fluxo">
         <div class="row">
-          <div class="field"><label>Data</label><input type="date" id="pr-f-data"></div>
+          <div class="field"><label>Quando (data) *</label><input type="date" id="pr-f-data"></div>
           <div class="field"><label>Tipo</label><select id="pr-f-tipo">
             <option value="entrada">Entrada (+)</option><option value="saida">Saída (−)</option>
           </select></div>
           <div class="field"><label>Valor *</label><input type="number" id="pr-f-valor" min="0" step="0.01" style="width:130px" placeholder="0"></div>
           <div class="field"><label>&nbsp;</label><button class="pri" type="submit">+ Registar movimento</button></div>
         </div>
-        <div class="field"><label>Motivo *</label><input id="pr-f-motivo" required placeholder="ex.: venda de produto acabado, adiantamento, pagamento a fornecedor…"></div>
+        <div class="field"><label>Porquê (motivo) *</label><input id="pr-f-motivo" required placeholder="ex.: venda de produto acabado, adiantamento, pagamento a fornecedor…"></div>
+        <div class="field"><label>Quem</label><input id="pr-f-quem" placeholder="quem realizou ou recebeu o movimento"></div>
       </form>
       <div id="pr-fluxo-resumo" style="margin-top:8px"></div>
       <div id="pr-fluxo-tab" style="margin-top:8px"></div>
@@ -4346,6 +4347,8 @@ function renderProducao(){
   if(gd && !gd.value) gd.value = HOJE;
   const fd = document.getElementById("pr-f-data");
   if(fd && !fd.value) fd.value = HOJE;
+  const qm = document.getElementById("pr-f-quem");
+  if(qm && !qm.value) qm.value = sessao ? sessao.username : "";
 
   /* ---- cartões do mês ---- */
   const t = prTotais(prMes);
@@ -4460,10 +4463,11 @@ function renderProducao(){
         <td style="white-space:nowrap">${fmt(f.data)}</td>
         <td>${f.tipo==="entrada" ? '<span class="badge b-aprov">Entrada</span>' : '<span class="badge b-rej">Saída</span>'}</td>
         <td>${esc(f.motivo||"—")}</td>
+        <td>${esc(f.quem||f.por||"—")}</td>
         <td class="num ${f.tipo==="entrada"?"ok-txt":"err-txt"}">${f.tipo==="entrada"?"+":"−"}${num(Number(f.valor)||0)}</td>
         <td class="num ${saldos[f.id]<0?"err-txt":"ok-txt"}">${saldos[f.id]<0?"−":""}${num(Math.abs(saldos[f.id]))}</td>
         <td><button class="sm danger" data-prfdel="${f.id}">Eliminar</button></td></tr>`).join("");
-      tabF.innerHTML = `<table><tr><th>Data</th><th>Tipo</th><th>Motivo</th><th class="num">Valor</th><th class="num">Saldo</th><th></th></tr>${linhas}</table>`;
+      tabF.innerHTML = `<table><tr><th>Quando</th><th>Tipo</th><th>Porquê (motivo)</th><th>Quem</th><th class="num">Valor</th><th class="num">Saldo</th><th></th></tr>${linhas}</table>`;
       tabF.querySelectorAll("[data-prfdel]").forEach(b=>b.addEventListener("click",()=>{
         if(!ehAdmin()) return;
         if(!confirm("Eliminar este movimento de fluxo de caixa?")) return;
@@ -4554,11 +4558,16 @@ document.getElementById("form-pr-fluxo").addEventListener("submit",e=>{
   if(!motivo) return alert("Indique o motivo do movimento.");
   if(valor<=0) return alert("Indique o valor do movimento.");
   if(!Array.isArray(db.fluxoProducao)) db.fluxoProducao = [];
-  db.fluxoProducao.push({ id:uid(), data, tipo, valor:round2(valor), motivo, por:sessao?sessao.username:"", criado:HOJE });
+  db.fluxoProducao.push({
+    id:uid(), data, tipo, valor:round2(valor), motivo,
+    quem:(document.getElementById("pr-f-quem").value||"").trim() || (sessao?sessao.username:""),
+    por:sessao?sessao.username:"", criado:HOJE
+  });
   save();
   document.getElementById("pr-f-valor").value = "";
   document.getElementById("pr-f-motivo").value = "";
   const fd = document.getElementById("pr-f-data"); if(fd) fd.value = HOJE;
+  const qm2 = document.getElementById("pr-f-quem"); if(qm2) qm2.value = sessao ? sessao.username : "";
   renderProducao();
 });
 
