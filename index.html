@@ -235,6 +235,7 @@ body.show-folha-ft{overflow:hidden}
   <button data-v="relatorio" data-role="gestor">📄 Relatório</button>
   <button data-v="salario" data-role="gerente">💰 Salários</button>
   <button data-v="caixa" data-role="caixa">🏪 Caixa</button>
+  <button data-v="producao" data-role="gestor">🏭 Produção</button>
   <button data-v="utilizadores" data-role="gerente">🔐 Utilizadores</button>
   <button data-v="config" data-role="admin">⚙️ Config.</button>
 </nav>
@@ -854,6 +855,98 @@ body.show-folha-ft{overflow:hidden}
   </div>
 </section>
 
+<!-- ============ PRODUÇÃO FABRIL ============ -->
+<section class="view" id="v-producao">
+  <h2 class="vt">🏭 Produção Fabril <span class="mut-txt" style="text-transform:none">— controlo orçamentado, fluxo de caixa e técnico de produção</span></h2>
+  <div class="cards" id="pr-cards"></div>
+  <div id="pr-aviso"></div>
+
+  <div class="grid2">
+    <!-- técnico de produção -->
+    <div class="panel">
+      <h3 style="margin-top:0">👨‍🔬 Técnico de produção</h3>
+      <p class="mut-txt" style="font-size:13px;margin:4px 0 10px">Indique o técnico responsável pela área fabril — é ele quem valida os gastos e o fluxo de caixa da produção.</p>
+      <form class="f" id="form-pr-tecnico">
+        <div class="field"><label>Técnico (colaborador) *</label><select id="pr-tecnico"></select></div>
+        <div class="row">
+          <div class="field" style="flex:2;min-width:160px"><label>Cargo / função</label><input id="pr-tecnico-funcao" placeholder="ex.: Técnico de Produção"></div>
+          <div class="field" style="flex:2;min-width:160px"><label>Contacto</label><input id="pr-tecnico-contacto" placeholder="telefone / email"></div>
+        </div>
+        <button class="pri" type="submit">Guardar técnico</button>
+      </form>
+      <div id="pr-tecnico-info" style="margin-top:10px"></div>
+    </div>
+
+    <!-- controlo orçamentado -->
+    <div class="panel">
+      <h3 style="margin-top:0">📊 Controlo orçamentado</h3>
+      <div class="row" style="align-items:flex-end">
+        <div class="field"><label>Mês de referência</label><input type="month" id="pr-mes"></div>
+        <div class="field" style="flex:2"><span class="hint" style="margin:0">O orçamento é definido <b>por rubrica</b>; o valor realizado sai automaticamente dos gastos registados.</span></div>
+      </div>
+      <form class="f" id="form-pr-rubrica" style="margin-top:4px">
+        <div class="row">
+          <div class="field" style="flex:2;min-width:150px"><label>Rubrica *</label><input id="pr-rubrica" list="pr-rubricas-dl" placeholder="ex.: Matéria-prima"></div>
+          <div class="field"><label>Valor orçamentado *</label><input type="number" id="pr-rubrica-valor" min="0" step="0.01" style="width:150px" placeholder="0"></div>
+          <div class="field"><label>&nbsp;</label><button class="pri" type="submit">Guardar rubrica</button></div>
+        </div>
+      </form>
+      <datalist id="pr-rubricas-dl">
+        <option value="Matéria-prima"></option>
+        <option value="Mão de obra"></option>
+        <option value="Energia"></option>
+        <option value="Manutenção"></option>
+        <option value="Embalagem"></option>
+        <option value="Transporte"></option>
+        <option value="Segurança e higiene"></option>
+        <option value="Outros"></option>
+      </datalist>
+      <div id="pr-rub-tab" style="margin-top:12px"></div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <!-- gastos (realizado) -->
+    <div class="panel">
+      <h3 style="margin-top:0">🧾 Gastos da produção <span class="mut-txt" style="font-weight:400" id="pr-gastos-mes"></span></h3>
+      <form class="f" id="form-pr-gasto">
+        <div class="row">
+          <div class="field"><label>Data</label><input type="date" id="pr-g-data"></div>
+          <div class="field"><label>Rubrica</label><input id="pr-g-rubrica" list="pr-rubricas-dl"></div>
+          <div class="field"><label>Valor *</label><input type="number" id="pr-g-valor" min="0" step="0.01" style="width:130px" placeholder="0"></div>
+          <div class="field"><label>&nbsp;</label><button class="pri" type="submit">+ Registar gasto</button></div>
+        </div>
+        <div class="field"><label>Descrição</label><input id="pr-g-desc" placeholder="ex.: compra de matéria-prima, pagamento de energia…"></div>
+      </form>
+      <div id="pr-gastos-tab" style="margin-top:10px"></div>
+    </div>
+
+    <!-- fluxo de caixa -->
+    <div class="panel">
+      <h3 style="margin-top:0">💸 Fluxo de caixa da produção <span class="mut-txt" style="font-weight:400" id="pr-fluxo-mes"></span></h3>
+      <form class="f" id="form-pr-fluxo">
+        <div class="row">
+          <div class="field"><label>Data</label><input type="date" id="pr-f-data"></div>
+          <div class="field"><label>Tipo</label><select id="pr-f-tipo">
+            <option value="entrada">Entrada (+)</option><option value="saida">Saída (−)</option>
+          </select></div>
+          <div class="field"><label>Valor *</label><input type="number" id="pr-f-valor" min="0" step="0.01" style="width:130px" placeholder="0"></div>
+          <div class="field"><label>&nbsp;</label><button class="pri" type="submit">+ Registar movimento</button></div>
+        </div>
+        <div class="field"><label>Motivo *</label><input id="pr-f-motivo" required placeholder="ex.: venda de produto acabado, adiantamento, pagamento a fornecedor…"></div>
+      </form>
+      <div id="pr-fluxo-resumo" style="margin-top:8px"></div>
+      <div id="pr-fluxo-tab" style="margin-top:8px"></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3 style="margin-top:0">📅 Histórico orçamentado <span class="mut-txt" style="font-weight:400">— últimos 12 meses</span></h3>
+    <div id="pr-hist-tab"></div>
+    <p class="mut-txt" style="font-size:12px;margin-bottom:0">Dados exclusivos da <b>Produção Fabril</b> — não são somados ao orçamento geral da secção Caixa.</p>
+  </div>
+</section>
+
 <!-- ============ RELATÓRIO DE PEDIDOS (admin) ============ -->
 <section class="view" id="v-relatorio">
   <h2 class="vt">Relatório de pedidos de férias <span class="mut-txt" style="text-transform:none">— exclusivo do administrador do sistema</span></h2>
@@ -1137,7 +1230,8 @@ body.show-folha-ft{overflow:hidden}
 })();
 /* ================== BASE ================== */
 const KEY = "planoFeriasDB_v1";
-const LISTAS = ["colaboradores","feriados","faltas","pedidos","utilizadores","produtos","vendas","faturas","movEstoque","lancamentos","pagsal","orcamento"];
+const LISTAS = ["colaboradores","feriados","faltas","pedidos","utilizadores","produtos","vendas","faturas","movEstoque","lancamentos","pagsal","orcamento",
+                "orcProducao","gastosProducao","fluxoProducao"];
 let DIAS_DIREITO = 22;
 const MESES = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
 const DOW = ["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
@@ -1188,6 +1282,8 @@ function cfgDefault(){
     natalMes:12,
     iva:14,
     login:{ titulo:"", msg:"Inicie sessão para aceder à aplicação.", contacto:"", nota:"" },
+    /* produção fabril: técnico responsável (o resto — orçamento, gastos e fluxo — está nas LISTAS) */
+    producao:{ tecnicoId:"", funcao:"Técnico de Produção", contacto:"" },
     cores: Object.assign({},CORES_DEF),
     firebase:null
   };
@@ -4173,6 +4269,299 @@ document.getElementById("btn-or-csv").addEventListener("click",()=>{
   baixar("orcamento-"+de+"_"+ate+".csv", csv(rows));
 });
 
+/* ================== PRODUÇÃO FABRIL ==================
+   Área independente: controlo orçamentado (por rubrica), fluxo de caixa próprio
+   e designação do técnico de produção. Não mistura com o orçamento da Caixa. */
+let prMes = HOJE.slice(0,7);
+
+function prCfg(){
+  if(!db.config) db.config = {};
+  if(!db.config.producao || typeof db.config.producao!=="object") db.config.producao = { tecnicoId:"", funcao:"Técnico de Produção", contacto:"" };
+  const p = db.config.producao;
+  if(p.tecnicoId===undefined || p.tecnicoId===null) p.tecnicoId = "";
+  if(!p.funcao) p.funcao = "Técnico de Produção";
+  if(p.contacto===undefined || p.contacto===null) p.contacto = "";
+  return p;
+}
+function prMesLabel(m){
+  const a = String(m||"").split("-");
+  return a.length===2 ? (MESES[Number(a[1])-1] || a[1]) + " " + a[0] : String(m||"");
+}
+function prOrcMes(mes){ return (db.orcProducao||[]).filter(o=>o.mes===mes); }
+function prGastosMes(mes){ return (db.gastosProducao||[]).filter(g=>String(g.data||"").slice(0,7)===mes); }
+function prFluxoMes(mes){ return (db.fluxoProducao||[]).filter(f=>String(f.data||"").slice(0,7)===mes); }
+function prTotais(mes){
+  const orc = round2(prOrcMes(mes).reduce((s,o)=>s+(Number(o.valor)||0),0));
+  const gas = round2(prGastosMes(mes).reduce((s,g)=>s+(Number(g.valor)||0),0));
+  const fl = prFluxoMes(mes);
+  const ent = round2(fl.filter(f=>f.tipo==="entrada").reduce((s,f)=>s+(Number(f.valor)||0),0));
+  const sai = round2(fl.filter(f=>f.tipo==="saida").reduce((s,f)=>s+(Number(f.valor)||0),0));
+  return { orc:orc, gas:gas, saldo:round2(orc-gas), ent:ent, sai:sai, fluxo:round2(ent-sai) };
+}
+function prNomeTecnico(){
+  const p = prCfg();
+  if(!p.tecnicoId) return "";
+  const c = (db.colaboradores||[]).find(x=>x.id===p.tecnicoId);
+  return c ? (c.nome||"") : "";
+}
+function prBarra(pct){
+  const p = Math.max(0, Math.min(100, Number(pct)||0));
+  const cor = pct>100 ? "#dc2626" : pct>85 ? "#f59e0b" : "#16a34a";
+  return `<div style="background:#e2e8f0;border-radius:6px;height:8px;overflow:hidden;margin-top:5px">
+    <div style="height:8px;width:${p}%;background:${cor}"></div></div>`;
+}
+
+function renderProducao(){
+  const sec = document.getElementById("v-producao");
+  if(!sec) return;
+  const M = moedaC();
+  const mesEl = document.getElementById("pr-mes");
+  if(mesEl){
+    if(!mesEl.value) mesEl.value = prMes;
+    else prMes = mesEl.value;
+  }
+  const p = prCfg();
+
+  /* ---- técnico de produção ---- */
+  const sel = document.getElementById("pr-tecnico");
+  if(sel){
+    const opts = '<option value="">— escolher colaborador —</option>' +
+      ativos().map(c=>`<option value="${c.id}">${esc(c.nome)}${c.funcao ? " — "+esc(c.funcao) : ""}</option>`).join("");
+    popularSelect(sel, opts, p.tecnicoId || "");
+  }
+  const fnEl = document.getElementById("pr-tecnico-funcao");
+  if(fnEl && !fnEl.value) fnEl.value = p.funcao || "";
+  const ctEl = document.getElementById("pr-tecnico-contacto");
+  if(ctEl && !ctEl.value) ctEl.value = p.contacto || "";
+  const nomeTec = prNomeTecnico();
+  const info = document.getElementById("pr-tecnico-info");
+  if(info){
+    info.innerHTML = nomeTec
+      ? `<div class="alert g"><b>👨‍🔬 ${esc(nomeTec)}</b>Função: ${esc(p.funcao||"—")}${p.contacto ? " · Contacto: "+esc(p.contacto) : ""}</div>`
+      : `<div class="alert w"><b>Sem técnico designado</b>Escolha um colaborador acima e clique em “Guardar técnico”.</div>`;
+  }
+
+  /* ---- datas por omissão ---- */
+  const gd = document.getElementById("pr-g-data");
+  if(gd && !gd.value) gd.value = HOJE;
+  const fd = document.getElementById("pr-f-data");
+  if(fd && !fd.value) fd.value = HOJE;
+
+  /* ---- cartões do mês ---- */
+  const t = prTotais(prMes);
+  const pctExec = t.orc > 0 ? Math.round(t.gas/t.orc*100) : (t.gas > 0 ? null : 0);
+  document.getElementById("pr-cards").innerHTML = `
+    <div class="card blue"><div class="lbl">📊 Orçamento do mês</div><div class="val">${num(t.orc)}</div><div class="note">${esc(M)} · ${esc(prMesLabel(prMes))}</div></div>
+    <div class="card ${t.gas<=t.orc ? "green" : "red"}"><div class="lbl">🧾 Gasto realizado</div><div class="val">${num(t.gas)}</div><div class="note">${esc(M)} · ${pctExec===null ? "sem orçamento definido" : pctExec+"% do orçamento"}</div></div>
+    <div class="card ${t.saldo>=0?"blue":"orange"}"><div class="lbl">💰 Saldo orçamentado</div><div class="val">${t.saldo<0?"−":""}${num(Math.abs(t.saldo))}</div><div class="note">${esc(M)} · orçamento − gasto</div></div>
+    <div class="card ${t.fluxo>=0?"green":"red"}"><div class="lbl">💸 Fluxo de caixa</div><div class="val">${t.fluxo<0?"−":""}${num(Math.abs(t.fluxo))}</div><div class="note">${esc(M)} · entradas ${num(t.ent)} − saídas ${num(t.sai)}</div></div>
+    <div class="card orange"><div class="lbl">👨‍🔬 Técnico de produção</div><div class="val" style="font-size:16px">${esc(nomeTec||"—")}</div><div class="note">${esc(p.funcao||"")}</div></div>`;
+
+  /* ---- aviso de estouro ---- */
+  const av = document.getElementById("pr-aviso");
+  if(av){
+    av.innerHTML = (t.orc>0 && t.gas>t.orc)
+      ? `<div class="alert e"><b>⚠️ Gasto acima do orçamento</b>Em ${esc(prMesLabel(prMes))} gastou-se ${num(t.gas)} ${esc(M)} com um orçamento de ${num(t.orc)} ${esc(M)} — excedente de ${num(round2(t.gas-t.orc))} ${esc(M)}.</div>`
+      : "";
+  }
+
+  /* ---- controlo orçamentado por rubrica ---- */
+  const orcs = prOrcMes(prMes);
+  const gastos = prGastosMes(prMes);
+  const chaves = [];
+  orcs.forEach(o=>{ const k=(o.rubrica||"Outros").trim(); if(chaves.indexOf(k)<0) chaves.push(k); });
+  gastos.forEach(g=>{ const k=(g.rubrica||"Outros").trim(); if(chaves.indexOf(k)<0) chaves.push(k); });
+  const tabRub = document.getElementById("pr-rub-tab");
+  if(tabRub){
+    if(!chaves.length){
+      tabRub.innerHTML = `<p class="mut-txt" style="margin:0">Ainda não há rubricas em ${esc(prMesLabel(prMes))} — defina o orçamento acima (ex.: Matéria-prima, Mão de obra, Energia…).</p>`;
+    }else{
+      let to = 0, tr = 0;
+      const linhas = chaves.map(k=>{
+        const prev = round2(orcs.filter(o=>(o.rubrica||"Outros").trim()===k).reduce((s,o)=>s+(Number(o.valor)||0),0));
+        const real = round2(gastos.filter(g=>(g.rubrica||"Outros").trim()===k).reduce((s,g)=>s+(Number(g.valor)||0),0));
+        const sal = round2(prev-real);
+        const pc = prev>0 ? Math.round(real/prev*100) : 0;
+        to = round2(to+prev); tr = round2(tr+real);
+        return `<tr>
+          <td><b>${esc(k)}</b>${prBarra(prev>0 ? pc : (real>0 ? 100 : 0))}</td>
+          <td class="num">${num(prev)}</td>
+          <td class="num">${num(real)}</td>
+          <td class="num ${sal<0?"err-txt":"ok-txt"}"><b>${sal<0?"−":""}${num(Math.abs(sal))}</b></td>
+          <td class="num">${prev>0 ? pc+"%" : (real>0 ? "—" : "0%")}</td>
+          <td><button class="sm danger" data-prrub="${esc(encodeURIComponent(k))}">Eliminar</button></td></tr>`;
+      }).join("");
+      const salT = round2(to-tr);
+      tabRub.innerHTML = `<table>
+        <tr><th>Rubrica</th><th class="num">Orçamentado</th><th class="num">Realizado</th><th class="num">Saldo</th><th class="num">Execução</th><th></th></tr>
+        ${linhas}
+        <tr style="background:#f8fafc;font-weight:700"><td>TOTAL (${chaves.length} rubrica(s))</td>
+          <td class="num">${num(to)}</td><td class="num">${num(tr)}</td>
+          <td class="num ${salT<0?"err-txt":"ok-txt"}">${salT<0?"−":""}${num(Math.abs(salT))}</td>
+          <td class="num">${to>0 ? Math.round(tr/to*100)+"%" : "—"}</td><td></td></tr></table>`;
+      tabRub.querySelectorAll("[data-prrub]").forEach(b=>b.addEventListener("click",()=>{
+        const k = decodeURIComponent(b.dataset.prrub);
+        if(!confirm("Eliminar a rubrica “"+k+"” do orçamento de "+prMesLabel(prMes)+"?")) return;
+        db.orcProducao = (db.orcProducao||[]).filter(o=>!(o.mes===prMes && (o.rubrica||"Outros").trim()===k));
+        save(); renderProducao();
+      }));
+    }
+  }
+
+  /* ---- gastos do mês ---- */
+  const gMes = document.getElementById("pr-gastos-mes");
+  if(gMes) gMes.innerHTML = "— " + esc(prMesLabel(prMes));
+  const tabG = document.getElementById("pr-gastos-tab");
+  if(tabG){
+    if(!gastos.length){
+      tabG.innerHTML = `<p class="mut-txt" style="margin:0">Sem gastos registados em ${esc(prMesLabel(prMes))}.</p>`;
+    }else{
+      const lista = gastos.slice().sort((a,b)=> String(b.data||"").localeCompare(String(a.data||"")));
+      const linhas = lista.map(g=>`<tr>
+        <td style="white-space:nowrap">${fmt(g.data)}</td>
+        <td>${esc(g.rubrica||"Outros")}</td>
+        <td>${esc(g.desc||"—")}</td>
+        <td class="num err-txt"><b>−${num(Number(g.valor)||0)}</b></td>
+        <td><button class="sm danger" data-prgdel="${g.id}">Eliminar</button></td></tr>`).join("");
+      tabG.innerHTML = `<table><tr><th>Data</th><th>Rubrica</th><th>Descrição</th><th class="num">Valor</th><th></th></tr>${linhas}
+        <tr style="background:#f8fafc;font-weight:700"><td colspan="3">Total do mês (${gastos.length} registo(s))</td>
+          <td class="num err-txt">−${num(t.gas)}</td><td></td></tr></table>`;
+      tabG.querySelectorAll("[data-prgdel]").forEach(b=>b.addEventListener("click",()=>{
+        if(!ehAdmin()) return;
+        if(!confirm("Eliminar este gasto da produção?")) return;
+        db.gastosProducao = (db.gastosProducao||[]).filter(x=>x.id!==b.dataset.prgdel);
+        save(); renderProducao();
+      }));
+    }
+  }
+
+  /* ---- fluxo de caixa do mês ---- */
+  const fMes = document.getElementById("pr-fluxo-mes");
+  if(fMes) fMes.innerHTML = "— " + esc(prMesLabel(prMes));
+  const resFl = document.getElementById("pr-fluxo-resumo");
+  if(resFl){
+    resFl.innerHTML = `<div class="alert ${t.fluxo>=0?"g":"e"}"><b>Saldo do fluxo de caixa: ${t.fluxo<0?"−":""}${num(Math.abs(t.fluxo))} ${esc(M)}</b>
+      Entradas ${num(t.ent)} · Saídas ${num(t.sai)} · ${esc(prMesLabel(prMes))}</div>`;
+  }
+  const tabF = document.getElementById("pr-fluxo-tab");
+  if(tabF){
+    const fl = prFluxoMes(prMes);
+    if(!fl.length){
+      tabF.innerHTML = `<p class="mut-txt" style="margin:0">Sem movimentos de caixa da produção em ${esc(prMesLabel(prMes))}.</p>`;
+    }else{
+      const asc = fl.slice().sort((a,b)=> String(a.data||"").localeCompare(String(b.data||"")));
+      let acum = 0;
+      const saldos = {};
+      asc.forEach(f=>{
+        acum = round2(acum + (f.tipo==="entrada" ? (Number(f.valor)||0) : -(Number(f.valor)||0)));
+        saldos[f.id] = acum;
+      });
+      const linhas = asc.slice().reverse().map(f=>`<tr>
+        <td style="white-space:nowrap">${fmt(f.data)}</td>
+        <td>${f.tipo==="entrada" ? '<span class="badge b-aprov">Entrada</span>' : '<span class="badge b-rej">Saída</span>'}</td>
+        <td>${esc(f.motivo||"—")}</td>
+        <td class="num ${f.tipo==="entrada"?"ok-txt":"err-txt"}">${f.tipo==="entrada"?"+":"−"}${num(Number(f.valor)||0)}</td>
+        <td class="num ${saldos[f.id]<0?"err-txt":"ok-txt"}">${saldos[f.id]<0?"−":""}${num(Math.abs(saldos[f.id]))}</td>
+        <td><button class="sm danger" data-prfdel="${f.id}">Eliminar</button></td></tr>`).join("");
+      tabF.innerHTML = `<table><tr><th>Data</th><th>Tipo</th><th>Motivo</th><th class="num">Valor</th><th class="num">Saldo</th><th></th></tr>${linhas}</table>`;
+      tabF.querySelectorAll("[data-prfdel]").forEach(b=>b.addEventListener("click",()=>{
+        if(!ehAdmin()) return;
+        if(!confirm("Eliminar este movimento de fluxo de caixa?")) return;
+        db.fluxoProducao = (db.fluxoProducao||[]).filter(x=>x.id!==b.dataset.prfdel);
+        save(); renderProducao();
+      }));
+    }
+  }
+
+  /* ---- histórico de 12 meses ---- */
+  const hist = document.getElementById("pr-hist-tab");
+  if(hist){
+    let a = Number(prMes.slice(0,4)), m = Number(prMes.slice(5,7));
+    const linhas = [];
+    for(let i=0;i<12;i++){
+      const mm = a+"-"+String(m).padStart(2,"0");
+      const tt = prTotais(mm);
+      const actual = mm===prMes;
+      linhas.push(`<tr${actual?' style="background:#eff6ff;font-weight:700"':""}>
+        <td>${esc(prMesLabel(mm))}${actual?" · atual":""}</td>
+        <td class="num">${num(tt.orc)}</td>
+        <td class="num">${num(tt.gas)}</td>
+        <td class="num ${tt.saldo<0?"err-txt":"ok-txt"}">${tt.saldo<0?"−":""}${num(Math.abs(tt.saldo))}</td>
+        <td class="num ok-txt">${tt.ent ? num(tt.ent) : "—"}</td>
+        <td class="num err-txt">${tt.sai ? "−"+num(tt.sai) : "—"}</td>
+        <td class="num ${tt.fluxo<0?"err-txt":"ok-txt"}"><b>${tt.fluxo<0?"−":""}${num(Math.abs(tt.fluxo))}</b></td></tr>`);
+      m--; if(m===0){ m=12; a--; }
+    }
+    hist.innerHTML = `<table><tr><th>Mês</th><th class="num">Orçamentado</th><th class="num">Realizado</th><th class="num">Saldo</th>
+      <th class="num">Entradas</th><th class="num">Saídas</th><th class="num">Fluxo líquido</th></tr>${linhas.join("")}</table>`;
+  }
+}
+
+/* ---- manipuladores da produção (sem onclick inline — a CSP não o permite) ---- */
+document.getElementById("pr-mes").addEventListener("change",e=>{ if(e.target.value) prMes = e.target.value; renderProducao(); });
+
+document.getElementById("form-pr-tecnico").addEventListener("submit",e=>{
+  e.preventDefault();
+  const p = prCfg();
+  p.tecnicoId = document.getElementById("pr-tecnico").value || "";
+  p.funcao = (document.getElementById("pr-tecnico-funcao").value||"").trim() || "Técnico de Produção";
+  p.contacto = (document.getElementById("pr-tecnico-contacto").value||"").trim();
+  save(); renderProducao();
+  const nome = prNomeTecnico();
+  alert(nome ? "👨‍🔬 "+nome+" passou a ser o técnico de produção." : "Designação de técnico de produção removida.");
+});
+
+document.getElementById("form-pr-rubrica").addEventListener("submit",e=>{
+  e.preventDefault();
+  const nome = (document.getElementById("pr-rubrica").value||"").trim() || "Outros";
+  const valor = Math.max(0, Number(document.getElementById("pr-rubrica-valor").value)||0);
+  if(valor<=0) return alert("Indique o valor orçamentado da rubrica.");
+  if(!Array.isArray(db.orcProducao)) db.orcProducao = [];
+  const ex = db.orcProducao.find(o=>o.mes===prMes && (o.rubrica||"Outros").trim()===nome);
+  if(ex){ ex.valor = round2(valor); ex.por = sessao ? sessao.username : ""; }
+  else db.orcProducao.push({ id:uid(), mes:prMes, rubrica:nome, valor:round2(valor), por:sessao?sessao.username:"", criado:HOJE });
+  save();
+  document.getElementById("pr-rubrica").value = "";
+  document.getElementById("pr-rubrica-valor").value = "";
+  renderProducao();
+});
+
+document.getElementById("form-pr-gasto").addEventListener("submit",e=>{
+  e.preventDefault();
+  const data = document.getElementById("pr-g-data").value || HOJE;
+  const rubrica = (document.getElementById("pr-g-rubrica").value||"").trim() || "Outros";
+  const valor = Math.max(0, Number(document.getElementById("pr-g-valor").value)||0);
+  if(valor<=0) return alert("Indique o valor do gasto.");
+  if(!Array.isArray(db.gastosProducao)) db.gastosProducao = [];
+  db.gastosProducao.push({
+    id:uid(), data, rubrica, valor:round2(valor),
+    desc:(document.getElementById("pr-g-desc").value||"").trim(),
+    por:sessao?sessao.username:"", criado:HOJE
+  });
+  save();
+  document.getElementById("pr-g-valor").value = "";
+  document.getElementById("pr-g-desc").value = "";
+  const gd = document.getElementById("pr-g-data"); if(gd) gd.value = HOJE;
+  renderProducao();
+});
+
+document.getElementById("form-pr-fluxo").addEventListener("submit",e=>{
+  e.preventDefault();
+  const data = document.getElementById("pr-f-data").value || HOJE;
+  const tipo = document.getElementById("pr-f-tipo").value==="saida" ? "saida" : "entrada";
+  const valor = Math.max(0, Number(document.getElementById("pr-f-valor").value)||0);
+  const motivo = (document.getElementById("pr-f-motivo").value||"").trim();
+  if(!motivo) return alert("Indique o motivo do movimento.");
+  if(valor<=0) return alert("Indique o valor do movimento.");
+  if(!Array.isArray(db.fluxoProducao)) db.fluxoProducao = [];
+  db.fluxoProducao.push({ id:uid(), data, tipo, valor:round2(valor), motivo, por:sessao?sessao.username:"", criado:HOJE });
+  save();
+  document.getElementById("pr-f-valor").value = "";
+  document.getElementById("pr-f-motivo").value = "";
+  const fd = document.getElementById("pr-f-data"); if(fd) fd.value = HOJE;
+  renderProducao();
+});
+
 /* ================== FALTAS ================== */
 function renderFaltas(){
   preencherColabs(document.getElementById("f-colab"));
@@ -4754,7 +5143,7 @@ function renderAll(){
   if(!sessao) return;
   aplicarPermissoes();
   renderPainel(); renderRh(); renderCalendario(); renderColab(); renderPedidos(); renderFaltas();
-  renderSaldos(); renderSalario(); renderFeriados(); renderCaixa(); renderRelatorio(); renderUtilizadores(); renderConfig();
+  renderSaldos(); renderSalario(); renderFeriados(); renderCaixa(); renderProducao(); renderRelatorio(); renderUtilizadores(); renderConfig();
 }
 
 /* ---------- navegação ---------- */
