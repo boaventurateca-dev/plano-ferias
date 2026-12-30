@@ -5876,6 +5876,7 @@ document.getElementById("btn-reset2").addEventListener("click",()=>document.getE
 /* ================== NUVEM — dados em comum (Firebase) ================== */
 let fbRef = null, nuvemLigada = false, nuvemEstado = "desligada", nuvemDetalhe = "", nuvemEm = 0;
 let aplicandoRemoto = false, envioTimer = null, sdkCarregado = null;
+let modoDirecto = false, dirTimer = null, dirAberto = false;   /* modo directo: sem WebSocket */
 
 /* Chave da nuvem EMBUTIDA na página: qualquer dispositivo que abra o endereço https
    carrega os dados partilhados automaticamente, sem precisar de configurar nada.
@@ -5902,7 +5903,8 @@ function pintarEstadoNuvem(){
   let cls = "alert i", h = "";
   if(nuvemEstado==="ligada"){
     cls = "alert g";
-    h = `<b>✅ Ligação à nuvem activa</b>Os dados estão sincronizados com todos os computadores que usem esta chave. Última sincronização: ${nuvemEm?new Date(nuvemEm).toLocaleString("pt-PT"):"—"}.`;
+    h = `<b>✅ Ligação à nuvem activa</b>Os dados estão sincronizados com todos os computadores que usem esta chave. Última sincronização: ${nuvemEm?new Date(nuvemEm).toLocaleString("pt-PT"):"—"}.${
+      modoDirecto ? "<br><span style='font-size:12px'>Nota: a rede deste computador não permite a ligação em tempo real, por isso a sincronização está a funcionar por <b>ligação directa</b> (a cada 15 segundos) — os dados aparecem com poucos segundos de diferença.</span>" : ""}`;
   }else if(nuvemEstado==="erro"){
     cls = "alert e";
     h = `<b>⚠️ Erro na ligação à nuvem</b>${esc(nuvemDetalhe)}<br><br>
@@ -5991,6 +5993,7 @@ async function ligarNuvem(silencioso){
       err=>{ nuvemLigada=false; marcarNuvem("erro", err.message); });
     nuvemLigada = true;
     marcarNuvem("ligada");
+    vigiarNuvem();          /* se a ligação em tempo real não abrir (rede que bloqueia WebSocket), passa a modo directo */
     return true;
   }catch(e){
     nuvemLigada = false; fbRef = null;
@@ -6001,6 +6004,7 @@ async function ligarNuvem(silencioso){
 function desligarNuvem(){
   if(fbRef){ try{ fbRef.off(); }catch(e){} }
   fbRef = null; nuvemLigada = false;
+  pararModoDirecto();
   if(db && db.config){ db.config.firebase = null; db.config.nuvemOff = true; }
   marcarNuvem("desligada");
   save();
@@ -6064,18 +6068,81 @@ function receberRemoto(snap){
   aplicarRemoto(remoto);
 }
 function enviarNuvem(forcar){
-  if(!nuvemLigada || !fbRef || aplicandoRemoto || !cfgNuvem()) return;
+  if(!nuvemLigada || aplicandoRemoto || !cfgNuvem()) return;
+  if(!fbRef && !modoDirecto) return;
   if(envioTimer){ clearTimeout(envioTimer); envioTimer = null; }
   const mandar = ()=>{
     envioTimer = null;
-    if(!nuvemLigada || !fbRef || aplicandoRemoto) return;
-    let payload;
-    try{ payload = JSON.parse(JSON.stringify(db)); }catch(e){ return; }
+    if(!nuvemLigada || aplicandoRemoto || !cfgNuvem()) return;
+    let payload, txt;
+    try{ txt = JSON.stringify(db); payload = JSON.parse(txt); }catch(e){ return; }
+    if(modoDirecto){ escreverDirecto(txt); return; }   /* sem WebSocket: grava por ligação HTTP directa */
+    if(!fbRef) return;
     fbRef.set(payload)
       .then(()=>{ marcarNuvem("ligada"); })
       .catch(e=>{ nuvemLigada=false; marcarNuvem("erro", e.message||String(e)); });
   };
   if(forcar) mandar(); else envioTimer = setTimeout(mandar, 800);
+}
+
+/* ---------- MODO DIRECTO (redes que bloqueiam o WebSocket) ----------
+   Algumas redes e proxies cortam o WebSocket que o Firebase usa para a
+   sincronização em tempo real. Nesses casos a ligação nunca chega a abrir
+   e os dados não apareciam. Aqui a aplicação vigia a ligação e, se em
+   ~7 segundos não abrir, passa a ler e a escrever na mesma base de dados
+   por ligação HTTP directa (a mesma autenticação e as mesmas regras),
+   repetindo a leitura a cada 15 segundos. Se o WebSocket abrir mais tarde,
+   o modo directo desliga-se sozinho. */
+function pararModoDirecto(){ modoDirecto = false; if(dirTimer){ clearTimeout(dirTimer); dirTimer = null; } }
+function activarModoDirecto(){
+  if(modoDirecto || !cfgNuvem() || !nuvemLigada) return;
+  modoDirecto = true;
+  marcarNuvem("ligada");
+  dirCiclo();
+}
+async function pedidoDirecto(met, corpo){
+  try{
+    const c = cfgNuvem(); if(!c) return null;
+    const u = firebase.auth().currentUser; if(!u) return null;
+    const tok = await u.getIdToken();
+    const resp = await fetch(c.databaseURL + "/planoferias/dados.json?auth=" + tok,
+                             met ? { method:met, body:corpo } : undefined);
+    if(!resp.ok) return null;
+    const txt = await resp.text();
+    if(!txt) return null;
+    try{ return JSON.parse(txt); }catch(e){ return null; }
+  }catch(e){ return null; }
+}
+async function escreverDirecto(txt){
+  const r = await pedidoDirecto("PUT", txt);
+  if(r !== null) marcarNuvem("ligada");
+}
+async function lerDirecto(){
+  if(!modoDirecto || aplicandoRemoto) return;
+  const v = await pedidoDirecto();
+  if(v === null) return;                       /* falha temporária: tenta outra vez no próximo ciclo */
+  if(typeof v !== "object"){ if(!temDados(db)) enviarNuvem(true); return; }
+  let igual = false;
+  try{ igual = JSON.stringify(v) === JSON.stringify(db); }catch(e){}
+  if(igual){ marcarNuvem("ligada"); return; }  /* já está ao dia */
+  receberRemoto({ val:()=>v });
+}
+function dirCiclo(){
+  if(!modoDirecto) return;
+  lerDirecto().then(()=>{ if(modoDirecto) dirTimer = setTimeout(dirCiclo, 15000); });
+}
+function vigiarNuvem(){
+  if(typeof firebase === "undefined" || !firebase.database) return;
+  try{
+    firebase.database().ref(".info/connected").on("value", s=>{
+      const aberto = !!(s && s.val());
+      dirAberto = aberto;
+      if(aberto && modoDirecto) pararModoDirecto();   /* o WebSocket chegou: volta ao tempo real */
+    });
+  }catch(e){}
+  setTimeout(()=>{
+    if(nuvemLigada && cfgNuvem() && !dirAberto && !modoDirecto) activarModoDirecto();
+  }, 7000);
 }
 document.getElementById("form-config-cloud").addEventListener("submit",e=>{
   e.preventDefault();
