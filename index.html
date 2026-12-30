@@ -513,6 +513,7 @@ body.show-folha-ft{overflow:hidden}
     <button data-cv="produtos">📦 Produtos</button>
     <button data-cv="estoque">📊 Estoque</button>
     <button data-cv="facturas">🧾 Facturação</button>
+    <button data-cv="historico">📅 Histórico de vendas</button>
     <button data-cv="produtividade">📈 Produtividade</button>
     <button data-cv="orcamento">💰 Orçamento</button>
     <button data-cv="contabilidade">📒 Contabilidade</button>
@@ -740,6 +741,32 @@ body.show-folha-ft{overflow:hidden}
         </div>
       </div>
       <div id="cv-facturas-tab" style="margin-top:10px"></div>
+    </div>
+  </div>
+
+  <!-- ---------- HISTÓRICO DE VENDAS (por dia e funcionário) ---------- -->
+  <div class="cv" id="cv-historico">
+    <div class="cards" id="hs-cards"></div>
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+        <h3 style="margin:0">Histórico de vendas — por dia e funcionário</h3>
+        <div>
+          <button id="btn-hs-csv">⬇ CSV</button>
+          <button id="btn-hs-print">🖨 Imprimir</button>
+        </div>
+      </div>
+      <div class="row" style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-top:8px">
+        <div class="field"><label>De</label><input type="date" id="hs-de"></div>
+        <div class="field"><label>Até</label><input type="date" id="hs-ate"></div>
+        <div class="field" style="min-width:230px"><label>Funcionário</label><select id="hs-vend"></select></div>
+        <div class="field">&nbsp;<button id="btn-hs-hoje">Só hoje</button></div>
+        <div class="field">&nbsp;<button id="btn-hs-tudo">Tudo</button></div>
+      </div>
+      <div id="hs-tab" style="margin-top:10px"></div>
+      <p class="mut-txt" style="font-size:12px;margin-bottom:0">
+        Cada linha mostra o <b>dia</b>, o <b>funcionário</b> que vendeu e o <b>total</b> desse dia por funcionário, com o subtotal do dia e o total do período.
+        Vendas anuladas não entram. Pode filtrar por funcionário e exportar em <b>⬇ CSV</b> ou imprimir.
+      </p>
     </div>
   </div>
 
@@ -1012,7 +1039,7 @@ body.show-folha-ft{overflow:hidden}
   <div class="perm-note"><b>Administrador do sistema:</b> acesso total — cria e elimina utilizadores, define papéis, associa cada utilizador a um colaborador, altera as definições da aplicação (nome, cores, nuvem) e pode <b>aprovar pedidos mesmo com colisão</b>.<br>
      <b>Gerente:</b> gere a equipa e o negócio — utilizadores, colaboradores, pedidos, faltas, saldos, <b>folha de salário</b>, relatórios e <b>toda a Caixa e Vendas</b> (inclui anular vendas e facturas concluídas); não altera as definições da aplicação nem apaga dados.<br>
      <b>Gestor de RH (secção RH):</b> gere o dia-a-dia das pessoas e férias na <b>Secção RH</b> — vê todos os colaboradores e pedidos, aprova/rejeita (inclusive com colisão), marca faltas, vê saldos, feriados, relatórios e a Caixa — mas <b>não</b> pode alterar utilizadores nem definições do sistema.<br>
-     <b>Funcionário de caixa:</b> só acede ao separador <b>Caixa e Vendas</b> (leitor de código de barras, vendas, produtos, estoque e facturação) e aos seus próprios dados de férias; não vê produtividade, orçamento nem contabilidade, <b>não vê o rendimento mensal</b> (total de vendas do mês) e <b>não pode anular vendas ou facturas já concluídas</b> — anular fica para o administrador do sistema ou o gerente.<br>
+     <b>Funcionário de caixa:</b> só acede ao separador <b>Caixa e Vendas</b> (leitor de código de barras, vendas, produtos, estoque, facturação e histórico de vendas) e aos seus próprios dados de férias; não vê produtividade, orçamento nem contabilidade, <b>não vê o rendimento mensal</b> (total de vendas do mês), <b>não pode anular vendas ou facturas já concluídas</b> — anular fica para o administrador do sistema ou o gerente — e <b>não pode ativar/desativar produtos</b> sem autorização de um gerente ou do administrador do sistema.<br>
      <b>Utilizador comum:</b> só vê os seus próprios dados, marca as suas férias e, se houver colisão no mesmo cargo/função/serviço/departamento, o pedido fica <b>pendente de aprovação</b>.</div>
   <div class="panel">
     <h3 style="margin-top:0">Criar utilizador</h3>
@@ -3006,6 +3033,7 @@ function renderCaixa(){
   else if(cvTab==="produtos") renderCvProdutos();
   else if(cvTab==="estoque") renderCvEstoque();
   else if(cvTab==="facturas") renderCvFacturas();
+  else if(cvTab==="historico") renderCvHistorico();
   else if(cvTab==="produtividade") renderCvProdutividade();
   else if(cvTab==="orcamento") renderCvOrcamento();
   else if(cvTab==="contabilidade") renderCvContabilidade();
@@ -3316,6 +3344,127 @@ document.getElementById("btn-vh-csv").addEventListener("click",()=>{
   baixar("vendas-"+HOJE+".csv", csv(rows));
 });
 
+/* ---------- HISTÓRICO DE VENDAS (por dia, funcionário e total) ---------- */
+function nomeFuncionario(id){
+  if(!id) return null;
+  const c = db.colaboradores.find(x=>x.id===id);
+  return c ? c.nome : null;
+}
+function dadosHistorico(){
+  const de = document.getElementById("hs-de").value;
+  const ate = document.getElementById("hs-ate").value;
+  const vend = document.getElementById("hs-vend").value || "";
+  const lista = vendasNoPeriodo(de,ate)
+    .filter(v=>v.estado!=="anulada")
+    .filter(v=>!vend || (v.colabId||"")===vend);
+  const mapa = new Map();
+  lista.forEach(v=>{
+    const dia = v.data || "—";
+    const key = dia+"|"+(v.colabId||"");
+    if(!mapa.has(key)) mapa.set(key, {dia, colabId:(v.colabId||""), n:0, total:0});
+    const g = mapa.get(key);
+    g.n++; g.total = round2(g.total + (Number(v.total)||0));
+  });
+  const grupos = [...mapa.values()].sort((a,b)=> a.dia<b.dia?1 : a.dia>b.dia?-1 : (b.total-a.total));
+  const detalhe = lista.slice().sort((a,b)=>{
+    const ka = (a.data||"")+" "+(a.hora||""), kb = (b.data||"")+" "+(b.hora||"");
+    return ka<kb?1:ka>kb?-1:0;
+  });
+  return {de, ate, vend, lista, grupos, detalhe};
+}
+function renderCvHistorico(){
+  const sel = document.getElementById("hs-vend");
+  if(sel) popularSelect(sel, opcoesVendedores(), sel.value);
+  const {de, ate, vend, lista, grupos, detalhe} = dadosHistorico();
+  const M = moedaC();
+  const total = round2(grupos.reduce((s,g)=>s+g.total,0));
+  const dias = new Set(grupos.map(g=>g.dia)).size;
+  const funcs = new Set(grupos.map(g=>g.colabId)).size;
+  document.getElementById("hs-cards").innerHTML = `
+    <div class="card blue"><div class="lbl">Total do período</div><div class="val">${num(total)}</div><div class="note">${esc(M)}${(de||ate)?" · "+(de?fmt(de):"início")+" a "+(ate?fmt(ate):"hoje"):" · todas as datas"}${vend?" · 1 funcionário":""}</div></div>
+    <div class="card green"><div class="lbl">Vendas</div><div class="val">${lista.length}</div><div class="note">registos válidos (sem anuladas)</div></div>
+    <div class="card orange"><div class="lbl">Dias com vendas</div><div class="val">${dias}</div><div class="note">${dias?num(round2(total/dias))+" "+esc(M)+" por dia":"—"}</div></div>
+    <div class="card red"><div class="lbl">Funcionários</div><div class="val">${funcs}</div><div class="note">com vendas no período</div></div>`;
+  const t = document.getElementById("hs-tab");
+  if(!grupos.length){
+    t.innerHTML = `<p class="mut-txt">Sem vendas entre ${de?fmt(de):"…"} e ${ate?fmt(ate):"…"}${vend?" para o funcionário escolhido":""}.</p>`;
+    return;
+  }
+  /* --- tabela 1: resumo por dia e funcionário, com subtotal do dia --- */
+  let resumo = "", diaAtual = null, subDia = 0, nDia = 0;
+  const fecharDia = ()=>{
+    resumo += `<tr style="background:#f1f5f9;font-weight:700"><td colspan="2">Subtotal do dia ${fmt(diaAtual)}</td>
+      <td class="num">${nDia}</td><td class="num">${num(subDia)}</td></tr>`;
+  };
+  grupos.forEach(g=>{
+    if(diaAtual!==null && g.dia!==diaAtual) fecharDia();
+    if(g.dia!==diaAtual){ diaAtual = g.dia; subDia = 0; nDia = 0; }
+    const nome = nomeFuncionario(g.colabId);
+    resumo += `<tr>
+      <td>${fmt(g.dia)}</td>
+      <td>${nome?esc(nome):'<span class="mut-txt">sem funcionário</span>'}</td>
+      <td class="num">${g.n}</td>
+      <td class="num"><b>${num(g.total)}</b></td>
+    </tr>`;
+    subDia = round2(subDia + g.total); nDia += g.n;
+  });
+  fecharDia();
+  const tabelaResumo = `<h4 style="margin:16px 0 6px">Por dia e funcionário</h4>
+    <table><tr><th>Dia</th><th>Funcionário</th><th class="num">Vendas</th><th class="num">Total</th></tr>${resumo}
+    <tr style="background:#e2e8f0;font-weight:700"><td colspan="2">TOTAL DO PERÍODO</td>
+      <td class="num">${lista.length}</td><td class="num">${num(total)}</td></tr></table>`;
+  /* --- tabela 2: detalhe de cada venda (total da venda) --- */
+  const LIMITE = 200;
+  const mostra = detalhe.slice(0, LIMITE);
+  const detalheLinhas = mostra.map(v=>`<tr>
+      <td>${fmt(v.data)}<div class="mut-txt" style="font-size:11px">${esc(v.hora||"")}</div></td>
+      <td>${v.colabId?(nomeFuncionario(v.colabId)?esc(nomeFuncionario(v.colabId)):'<span class="mut-txt">—</span>'):'<span class="mut-txt">sem funcionário</span>'}</td>
+      <td>${esc(v.produto||"—")}</td>
+      <td class="num">${num(Number(v.qtd)||0)}</td>
+      <td class="num"><b>${num(Number(v.total)||0)}</b></td>
+      <td>${v.fatura?esc(v.fatura):'<span class="mut-txt">—</span>'}</td>
+    </tr>`).join("");
+  const tabelaDetalhe = `<h4 style="margin:18px 0 6px">Detalhe das vendas${detalhe.length>LIMITE?` <span class="mut-txt" style="font-weight:400;font-size:12px">(últimos ${LIMITE} de ${detalhe.length})</span>`:""}</h4>
+    <table><tr><th>Dia</th><th>Funcionário</th><th>Produto</th><th class="num">Qtd</th><th class="num">Total da venda</th><th>Factura</th></tr>${detalheLinhas}
+    <tr style="background:#e2e8f0;font-weight:700"><td colspan="4">TOTAL (${mostra.length} venda(s))</td>
+      <td class="num">${num(round2(mostra.reduce((s,v)=>s+(Number(v.total)||0),0)))}</td><td></td></tr></table>`;
+  t.innerHTML = tabelaResumo + tabelaDetalhe;
+}
+["hs-de","hs-ate"].forEach(id=>document.getElementById(id).addEventListener("change",()=>renderCvHistorico()));
+document.getElementById("hs-vend").addEventListener("change",()=>renderCvHistorico());
+document.getElementById("btn-hs-hoje").addEventListener("click",()=>{
+  document.getElementById("hs-de").value = HOJE;
+  document.getElementById("hs-ate").value = HOJE;
+  renderCvHistorico();
+});
+document.getElementById("btn-hs-tudo").addEventListener("click",()=>{
+  document.getElementById("hs-de").value = "";
+  document.getElementById("hs-ate").value = "";
+  renderCvHistorico();
+});
+document.getElementById("btn-hs-print").addEventListener("click",()=>window.print());
+document.getElementById("btn-hs-csv").addEventListener("click",()=>{
+  const {de, ate, vend, lista, grupos, detalhe} = dadosHistorico();
+  const rows = [["Histórico de vendas — por dia, funcionário e total"],
+    ["De", de||"início"], ["Até", ate||"hoje"],
+    ["Funcionário", vend ? (nomeFuncionario(vend)||"todos") : "todos"], [],
+    ["RESUMO POR DIA E FUNCIONÁRIO"], ["Dia","Funcionário","Vendas","Total"]];
+  let diaAtual = null, subDia = 0, nDia = 0;
+  const fechar = ()=> rows.push(["Subtotal "+fmt(diaAtual), "", nDia, round2(subDia)]);
+  grupos.forEach(g=>{
+    if(diaAtual!==null && g.dia!==diaAtual) fechar();
+    if(g.dia!==diaAtual){ diaAtual = g.dia; subDia = 0; nDia = 0; }
+    rows.push([fmt(g.dia), nomeFuncionario(g.colabId)||"sem funcionário", g.n, g.total]);
+    subDia = round2(subDia+g.total); nDia += g.n;
+  });
+  if(diaAtual!==null) fechar();
+  rows.push(["TOTAL DO PERÍODO","", lista.length, round2(grupos.reduce((s,g)=>s+g.total,0))],[]);
+  rows.push(["DETALHE DAS VENDAS"],["Dia","Hora","Funcionário","Produto","Qtd","Total","Factura"]);
+  detalhe.forEach(v=> rows.push([fmt(v.data), v.hora||"", nomeFuncionario(v.colabId)||"sem funcionário",
+    v.produto||"", Number(v.qtd)||0, Number(v.total)||0, v.fatura||""]));
+  baixar("historico-vendas-"+HOJE+".csv", csv(rows));
+});
+
 function anularVenda(id){
   if(!ehGerente()) return;                    /* anular venda concluída: só administrador ou gerente */
   const v = (db.vendas||[]).find(x=>x.id===id);
@@ -3371,7 +3520,7 @@ function renderCvProdutos(){
       <td class="num">${num(Number(p.estoque)||0)}</td>
       <td class="num">${p.minStock?num(p.minStock):"—"}</td>
       <td>${badgeEstoque(p)}</td>
-      <td>${p.ativo!==false?'<span class="badge b-aprov">Ativo</span>':'<span class="badge b-canc">Inativo</span>'}</td>
+      <td>${p.ativo!==false?'<span class="badge b-aprov">Ativo</span>':'<span class="badge b-canc">Inativo</span>'}${p.ativoPor?`<div class="mut-txt" style="font-size:10.5px" title="Autorização de activação/desactivação">✔ aut. ${esc(p.ativoPor)}${p.ativoEm?" · "+fmt(p.ativoEm):""}</div>`:""}</td>
       <td style="white-space:nowrap">
         <button class="sm" data-pe="${p.id}">Editar</button>
         <button class="sm" data-pt="${p.id}">${p.ativo!==false?"Desativar":"Ativar"}</button>
@@ -3386,8 +3535,20 @@ function renderCvProdutos(){
   t.querySelectorAll("[data-pe]").forEach(b=>b.addEventListener("click",()=>openProdutoModal(b.dataset.pe)));
   t.querySelectorAll("[data-pt]").forEach(b=>b.addEventListener("click",()=>{
     const p = acharProduto(b.dataset.pt); if(!p) return;
-    p.ativo = p.ativo===false;
-    save(); renderCaixa();
+    const vaiAtivar = p.ativo===false;                 /* true = vai passar a activo */
+    const texto = vaiAtivar ? "ativar" : "desativar";
+    const aplicar = auth=>{
+      p.ativo = vaiAtivar;
+      p.ativoPor = auth ? auth.por : (sessao?sessao.username:"");
+      p.ativoEm = auth ? auth.em : HOJE;
+      save(); renderCaixa();
+    };
+    /* activar/desactivar produto: só o administrador do sistema ou o gerente */
+    pedirAutorizacaoGerente(
+      "Autorização para "+texto+" o produto",
+      `O produto <b>${esc(p.nome)}</b>${p.cod?" ("+esc(p.cod)+")":""} vai ser <b>${texto}</b> no stock.<br>
+       Esta operação exige autorização de um <b>Gerente</b> ou do <b>Administrador do sistema</b>.`,
+      aplicar);
   }));
 }
 document.getElementById("pr-filtro").addEventListener("change",()=>renderCvProdutos());
@@ -3442,23 +3603,39 @@ function openProdutoModal(id){
   document.getElementById("ep-close").onclick = closeModal;
   document.getElementById("form-edit-prod").onsubmit = ev=>{
     ev.preventDefault();
-    const antes = Number(p.estoque)||0;
-    p.cod = val("ep-cod") || p.cod;
-    p.nome = val("ep-nome") || p.nome;
-    p.categoria = val("ep-cat") || p.categoria;
-    p.unidade = val("ep-un") || p.unidade;
-    p.preco = Math.max(0, Number(val("ep-preco"))||0);
-    p.custo = Math.max(0, Number(val("ep-custo"))||0);
-    const novo = ehAdmin() ? Math.max(0, Number(val("ep-estoque"))||0) : antes;   /* alterar stock: só admin/gerente/gestor */
-    p.minStock = Math.max(0, Number(val("ep-min"))||0);
-    p.ativo = document.getElementById("ep-ativo").checked;
-    if(novo!==antes){
-      p.estoque = novo;
-      db.movEstoque.push({id:uid(), data:HOJE, produtoId:p.id, produto:p.nome, tipo:"ajuste",
-        qtd:round2(novo-antes), antes:round2(antes), depois:round2(novo),
-        motivo:"Edição do produto", por:sessao?sessao.username:""});
+    const ativoAntes = p.ativo!==false;
+    const novoAtivo = document.getElementById("ep-ativo").checked;
+    const mudouAtivo = novoAtivo !== ativoAntes;
+    const guardar = auth=>{
+      const antes = Number(p.estoque)||0;
+      p.cod = val("ep-cod") || p.cod;
+      p.nome = val("ep-nome") || p.nome;
+      p.categoria = val("ep-cat") || p.categoria;
+      p.unidade = val("ep-un") || p.unidade;
+      p.preco = Math.max(0, Number(val("ep-preco"))||0);
+      p.custo = Math.max(0, Number(val("ep-custo"))||0);
+      const novo = ehAdmin() ? Math.max(0, Number(val("ep-estoque"))||0) : antes;   /* alterar stock: só admin/gerente/gestor */
+      p.minStock = Math.max(0, Number(val("ep-min"))||0);
+      p.ativo = novoAtivo;
+      if(mudouAtivo){ p.ativoPor = auth ? auth.por : (sessao?sessao.username:""); p.ativoEm = auth ? auth.em : HOJE; }
+      if(novo!==antes){
+        p.estoque = novo;
+        db.movEstoque.push({id:uid(), data:HOJE, produtoId:p.id, produto:p.nome, tipo:"ajuste",
+          qtd:round2(novo-antes), antes:round2(antes), depois:round2(novo),
+          motivo:"Edição do produto", por:sessao?sessao.username:""});
+      }
+      save(); closeModal(); renderCaixa();
+    };
+    /* activar/desactivar produto: exige administrador do sistema ou gerente */
+    if(mudouAtivo && !podeAutorizar(sessao)){
+      pedirAutorizacaoGerente(
+        "Autorização para "+(novoAtivo?"ativar":"desativar")+" o produto",
+        `O produto <b>${esc(p.nome)}</b>${p.cod?" ("+esc(p.cod)+")":""} vai ser <b>${novoAtivo?"ativado":"desativado"}</b>.<br>
+         Esta operação exige autorização de um <b>Gerente</b> ou do <b>Administrador do sistema</b>.`,
+        guardar);
+      return;
     }
-    save(); closeModal(); renderCaixa();
+    guardar(podeAutorizar(sessao) ? {por:sessao.username, papel:sessao.papel, em:HOJE} : null);
   };
 }
 document.getElementById("btn-pr-print").addEventListener("click",()=>window.print());
