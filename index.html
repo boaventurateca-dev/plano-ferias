@@ -1010,9 +1010,9 @@ body.show-folha-ft{overflow:hidden}
 <section class="view" id="v-utilizadores">
   <h2 class="vt">Utilizadores e acessos</h2>
   <div class="perm-note"><b>Administrador do sistema:</b> acesso total — cria e elimina utilizadores, define papéis, associa cada utilizador a um colaborador, altera as definições da aplicação (nome, cores, nuvem) e pode <b>aprovar pedidos mesmo com colisão</b>.<br>
-     <b>Gerente:</b> gere a equipa e o negócio — utilizadores, colaboradores, pedidos, faltas, saldos, <b>folha de salário</b>, relatórios e <b>toda a Caixa e Vendas</b>; não altera as definições da aplicação nem apaga dados.<br>
+     <b>Gerente:</b> gere a equipa e o negócio — utilizadores, colaboradores, pedidos, faltas, saldos, <b>folha de salário</b>, relatórios e <b>toda a Caixa e Vendas</b> (inclui anular vendas e facturas concluídas); não altera as definições da aplicação nem apaga dados.<br>
      <b>Gestor de RH (secção RH):</b> gere o dia-a-dia das pessoas e férias na <b>Secção RH</b> — vê todos os colaboradores e pedidos, aprova/rejeita (inclusive com colisão), marca faltas, vê saldos, feriados, relatórios e a Caixa — mas <b>não</b> pode alterar utilizadores nem definições do sistema.<br>
-     <b>Funcionário de caixa:</b> só acede ao separador <b>Caixa e Vendas</b> (leitor de código de barras, vendas, produtos, estoque e facturação) e aos seus próprios dados de férias; não vê produtividade, orçamento nem contabilidade.<br>
+     <b>Funcionário de caixa:</b> só acede ao separador <b>Caixa e Vendas</b> (leitor de código de barras, vendas, produtos, estoque e facturação) e aos seus próprios dados de férias; não vê produtividade, orçamento nem contabilidade, <b>não vê o rendimento mensal</b> (total de vendas do mês) e <b>não pode anular vendas ou facturas já concluídas</b> — anular fica para o administrador do sistema ou o gerente.<br>
      <b>Utilizador comum:</b> só vê os seus próprios dados, marca as suas férias e, se houver colisão no mesmo cargo/função/serviço/departamento, o pedido fica <b>pendente de aprovação</b>.</div>
   <div class="panel">
     <h3 style="margin-top:0">Criar utilizador</h3>
@@ -1652,9 +1652,13 @@ function aplicarPermissoes(){
   document.querySelectorAll("nav.tabs button").forEach(b=>{
     b.style.display = podeAceder(b.dataset.role) ? "" : "none";
   });
-  /* funcionário de caixa: só as áreas de operação da caixa (não vê produtividade, orçamento nem contabilidade) */
+  /* funcionário de caixa: só as áreas de operação da caixa (não vê produtividade, orçamento nem contabilidade)
+     e o rendimento mensal (cartão "Vendas do mês" + secção 📈 Produtividade) é reservado ao administrador */
   document.querySelectorAll("#caixa-tabs button").forEach(b=>{
-    b.style.display = (soCaixa() && ["produtividade","contabilidade","orcamento"].indexOf(b.dataset.cv)>=0) ? "none" : "";
+    const cv = b.dataset.cv;
+    const oculto = (soCaixa() && ["produtividade","contabilidade","orcamento"].indexOf(cv)>=0)
+                || (cv==="produtividade" && !sistema);
+    b.style.display = oculto ? "none" : "";
   });
   const tp = document.getElementById("tab-pedidos-lbl");
   if(tp) tp.textContent = admin ? "🎫 Pedidos de férias" : "🎫 As minhas férias";
@@ -2995,6 +2999,7 @@ document.querySelectorAll("#caixa-tabs button").forEach(b=>b.addEventListener("c
 function renderCaixa(){
   if(!document.getElementById("v-caixa")) return;
   if(soCaixa() && (cvTab==="produtividade" || cvTab==="contabilidade" || cvTab==="orcamento")) cvTab = "vendas";
+  if(cvTab==="produtividade" && !ehAdminSistema()) cvTab = "vendas";   /* rendimento: só o administrador do sistema */
   document.querySelectorAll("#caixa-tabs button").forEach(x=>x.classList.toggle("on", x.dataset.cv===cvTab));
   document.querySelectorAll("#v-caixa .cv").forEach(s=>s.classList.toggle("on", s.id==="cv-"+cvTab));
   if(cvTab==="vendas") renderCvVendas();
@@ -3028,7 +3033,7 @@ function renderCvVendas(){
   const descontoHoje = round2(hoje.reduce((s,v)=>s+(Number(v.desconto)||0),0));
   document.getElementById("cv-cards-vendas").innerHTML = `
     <div class="card blue"><div class="lbl">Vendas de hoje</div><div class="val">${num(soma(hoje))}</div><div class="note">${esc(M)} · ${hoje.length} venda(s)${descontoHoje?" · desc. "+num(descontoHoje):""}</div></div>
-    <div class="card green"><div class="lbl">Vendas do mês</div><div class="val">${num(soma(mesV))}</div><div class="note">${esc(M)} · ${mesV.length} venda(s)</div></div>
+    ${ehAdminSistema()?`<div class="card green"><div class="lbl">Vendas do mês</div><div class="val">${num(soma(mesV))}</div><div class="note">${esc(M)} · ${mesV.length} venda(s)</div></div>`:`<div class="card"><div class="lbl">Rendimento mensal</div><div class="val"><span class="mut-txt" style="font-size:13px">reservado</span></div><div class="note">Apenas o administrador do sistema vê o total do mês.</div></div>`}
     <div class="card orange"><div class="lbl">Total do carrinho</div><div class="val">${num(T.total)}</div><div class="note">${esc(M)} · ${carrinho.length} item(ns)${T.desc?" · benefício −"+num(T.desc):""}${ivaPct()?" · IVA "+ivaPct()+"%":""}</div></div>
     <div class="card red"><div class="lbl">Produtos por repor</div><div class="val">${esgotados+baixos}</div><div class="note">${esgotados} esgotado(s) · ${baixos} com stock baixo</div></div>`;
 
@@ -3065,7 +3070,9 @@ function renderCvVendas(){
       <td>${vendedorHTML(v.colabId)}</td>
       <td>${v.fatura?esc(v.fatura):'<span class="mut-txt">—</span>'}</td>
       <td>${st}</td>
-      <td>${v.estado==="anulada"?"":`<button class="sm danger" data-anular="${v.id}">Anular</button>`}</td>
+      <td>${v.estado==="anulada" ? "" : (ehGerente()
+        ? `<button class="sm danger" data-anular="${v.id}">Anular</button>`
+        : `<span class="mut-txt" style="font-size:11px" title="Apenas o administrador ou o gerente podem anular vendas concluídas">sem permissão</span>`)}</td>
     </tr>`;
   }).join("");
   const descTot = round2(lista.filter(v=>v.estado!=="anulada").reduce((s,v)=>s+(Number(v.desconto)||0),0));
@@ -3310,7 +3317,7 @@ document.getElementById("btn-vh-csv").addEventListener("click",()=>{
 });
 
 function anularVenda(id){
-  if(!ehCaixa()) return;
+  if(!ehGerente()) return;                    /* anular venda concluída: só administrador ou gerente */
   const v = (db.vendas||[]).find(x=>x.id===id);
   if(!v || v.estado==="anulada") return;
   if(!confirm("Anular a venda de "+v.produto+" ("+num(v.qtd)+") de "+fmt(v.data)+"?\nO estoque é reposto.")) return;
@@ -3794,7 +3801,7 @@ function renderCvFacturas(){
       <td style="white-space:nowrap">
         <button class="sm" data-fprint="${f.id}" title="Imprimir esta factura">🖨</button>
         ${f.estado==="emitida"?`<button class="sm ok" data-paga="${f.id}">Marcar paga</button> `:""}
-        ${f.estado!=="anulada"?`<button class="sm danger" data-fanul="${f.id}">Anular</button>`:""}
+        ${f.estado!=="anulada" && ehGerente()?`<button class="sm danger" data-fanul="${f.id}">Anular</button>`:""}
       </td></tr>`;
   }).join("");
   t.innerHTML = `<table><tr><th>Número</th><th>Data</th><th>Cliente</th><th>NIF</th><th class="num">Itens</th>
@@ -3910,7 +3917,7 @@ function emitirFatura(pagamento, auth){
           (parcelas?" ("+parcelas+"× "+num(valorParcela)+")":"")+"\nAutorizado por: "+(auth?auth.por:""):""));
 }
 function anularFatura(id){
-  if(!ehCaixa()) return;
+  if(!ehGerente()) return;                    /* anular factura (vendas concluídas): só administrador ou gerente */
   const f = db.faturas.find(x=>x.id===id);
   if(!f || f.estado==="anulada") return;
   if(!confirm("Anular a factura "+f.numero+"?\nAs vendas associadas são anuladas e o estoque reposto.")) return;
@@ -3944,6 +3951,13 @@ function periodoProdutividade(){
   return {de, ate};
 }
 function renderCvProdutividade(){
+  /* rendimento/receita/lucro: apenas o administrador do sistema */
+  if(!ehAdminSistema()){
+    const c = document.getElementById("cv-cards-prod"); if(c) c.innerHTML = "";
+    const t = document.getElementById("cv-prod-tab");
+    if(t) t.innerHTML = `<p class="mut-txt">Secção de rendimento reservada ao <b>administrador do sistema</b>.</p>`;
+    return;
+  }
   const selM = document.getElementById("pd-mes");
   const selA = document.getElementById("pd-ano");
   if(selM && !selM.options.length)
