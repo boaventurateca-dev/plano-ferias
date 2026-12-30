@@ -1164,8 +1164,10 @@ body.show-folha-ft{overflow:hidden}
       </div>
     </form>
     <p class="mut-txt" style="font-size:12px;margin-bottom:0">
-      Requer um projeto gratuito no Firebase (passo-a-passo na mensagem que aparece ao clicar em <b>Testar ligação</b>).
-      Uma vez ligado, todos os computadores com esta aplicação e a mesma chave passam a partilhar colaboradores, pedidos, faltas, feriados e utilizadores.
+      <b>A chave desta nuvem já vem embutida na página publicada</b>: qualquer computador ou telemóvel que abra o endereço https
+      carrega sozinho os colaboradores e valores já existentes, sem precisar de configurar nada (basta iniciar sessão).
+      Os campos acima servem apenas para <b>trocar</b> de nuvem ou para <b>desligar</b> a partilha — se os limpar e guardarem, a aplicação continua a usar a chave embutida.
+      A partilha abrange colaboradores, pedidos, faltas, feriados, utilizadores, vendas, orçamentos, salários e lançamentos.
     </p>
   </div>
 
@@ -1183,17 +1185,18 @@ body.show-folha-ft{overflow:hidden}
   <div class="panel">
     <h3 style="margin-top:0">🔄 Sincronizar dados <span class="mut-txt" style="text-transform:none">— entre o ficheiro do computador e o site publicado</span></h3>
     <p style="margin:0 0 8px;font-size:13px">
-      Cada endereço guarda os seus próprios dados: o <b>ficheiro local</b> e o <b>site publicado</b> (github.io) são locais diferentes,
-      por isso <b>não se actualizam sozinhos</b>. Para ter as mesmas informações nos dois, basta exportar num lado e importar no outro:
+      A <b>nuvem já vem ligada</b> (chave embutida na página), por isso o <b>site publicado</b> e o <b>ficheiro local</b>
+      mostram os mesmos dados automaticamente — não é preciso exportar nem importar para os manter iguais.
+      Exportar continua útil como <b>cópia de segurança</b> e para levar os dados para outro projeto:
     </p>
     <ol style="margin:0 0 8px 18px;padding:0;font-size:13px;line-height:1.7">
       <li>Em <b>Manutenção</b> (abaixo), clique em <b>⬇ Exportar cópia de segurança (JSON)</b> — fica guardado um ficheiro <code>plano-ferias-….json</code>.</li>
       <li>Abra a aplicação noutro local (ficheiro ou site), entre como <b>administrador do sistema</b> e clique em <b>⬆ Importar cópia</b>, escolhendo esse ficheiro.</li>
-      <li>Pronto — os dados passam a ser iguais nos dois locais. Repita sempre que fizer alterações de parte a parte.</li>
+      <li>Pronto — os dados passam a ser iguais nos dois locais. Repita apenas para cópias de segurança ou se algum dia desligar a nuvem.</li>
     </ol>
     <p class="mut-txt" style="font-size:12px;margin-bottom:0">
-      Para sincronização <b>automática</b> e permanente entre todos os computadores, use a opção <b>☁️ Dados em comum (nuvem)</b> acima —
-      liga a aplicação a uma base de dados gratuita (Firebase) e todos os equipamentos com a mesma chave veem sempre os mesmos dados, sem exportações.
+      Se algum equipamento não receber os dados, verifique em <b>☁️ Dados em comum (nuvem)</b> que o estado é <b>✅ Ligação à nuvem activa</b>
+      e que a palavra-passe do utilizador existe nesse equipamento (os utilizadores também vêm da nuvem).
     </p>
   </div>
 
@@ -5757,7 +5760,7 @@ function renderConfig(){
   set("cfg-login-contacto", lg.contacto||"");
   set("cfg-login-nota", lg.nota||"");
   set("cfg-iva", c.iva);
-  const fb = (c.firebase && ehAdminSistema()) ? c.firebase : {};
+  const fb = ehAdminSistema() ? (c.firebase || cfgEfetiva() || {}) : {};
   set("cfg-fb-key", fb.apiKey||"");
   set("cfg-fb-url", fb.databaseURL||"");
   set("cfg-fb-auth", fb.authDomain||"");
@@ -5874,9 +5877,24 @@ document.getElementById("btn-reset2").addEventListener("click",()=>document.getE
 let fbRef = null, nuvemLigada = false, nuvemEstado = "desligada", nuvemDetalhe = "", nuvemEm = 0;
 let aplicandoRemoto = false, envioTimer = null, sdkCarregado = null;
 
-function cfgNuvem(){
-  const c = db && db.config ? db.config.firebase : null;
+/* Chave da nuvem EMBUTIDA na página: qualquer dispositivo que abra o endereço https
+   carrega os dados partilhados automaticamente, sem precisar de configurar nada.
+   Se o administrador carregar em "Desligar a partilha", passa a ignorar esta chave. */
+const CFG_NUVEM_EMBUTIDA = {
+  apiKey:"AIzaSyADujuCzY4ZpXjcyhURIwuDjJuitp5rQHs",
+  databaseURL:"https://plano-ferias-sincronizacao-default-rtdb.europe-west1.firebasedatabase.app",
+  authDomain:"plano-ferias-sincronizacao.firebaseapp.com",
+  projectId:"plano-ferias-sincronizacao",
+  appId:"1:834237632971:web:0c14d0c84bbbc0fc04a64e"
+};
+/* configuração efectiva: a guardada neste navegador ou, na falta, a embutida na página */
+function cfgEfetiva(){
+  const c = (db && db.config && db.config.firebase && db.config.firebase.apiKey) ? db.config.firebase : CFG_NUVEM_EMBUTIDA;
   return (c && c.apiKey && c.databaseURL) ? c : null;
+}
+function cfgNuvem(){
+  if(db && db.config && db.config.nuvemOff) return null;   /* desligada pelo administrador */
+  return cfgEfetiva();
 }
 function pintarEstadoNuvem(){
   const el = document.getElementById("cloud-status");
@@ -5983,7 +6001,7 @@ async function ligarNuvem(silencioso){
 function desligarNuvem(){
   if(fbRef){ try{ fbRef.off(); }catch(e){} }
   fbRef = null; nuvemLigada = false;
-  if(db && db.config) db.config.firebase = null;
+  if(db && db.config){ db.config.firebase = null; db.config.nuvemOff = true; }
   marcarNuvem("desligada");
   save();
   renderConfig();
@@ -6000,6 +6018,7 @@ function aplicarRemoto(remoto){
   if(!novo.config) novo.config = cfgDefault();
   novo.config.firebase = minhaChave;
   novo.config.nuvemSync = true;
+  novo.config.nuvemOff = !!(db.config && db.config.nuvemOff);   /* respeita o "desligar" do administrador */
   LISTAS.forEach(k=>{ if(!Array.isArray(novo[k])) novo[k]=[]; });
   /* preservar o que o utilizador está a escrever de momento */
   const g = { ini:val("p-ini"), fim:val("p-fim"), obs:val("p-obs"), dia:selDia };
@@ -6070,6 +6089,7 @@ document.getElementById("form-config-cloud").addEventListener("submit",e=>{
   };
   if(!cfg.apiKey || !cfg.databaseURL){ alert("Preencha pelo menos a apiKey e o databaseURL."); return; }
   db.config.firebase = cfg;
+  db.config.nuvemOff = false;
   db.config.nuvemSync = false;
   save();
   ligarNuvem();
