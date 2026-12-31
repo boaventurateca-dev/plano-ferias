@@ -224,19 +224,27 @@ body.show-folha-ft{overflow:hidden}
 </header>
 
 <nav class="tabs">
+  <!-- ===== geral / pessoal ===== -->
   <button data-v="painel" data-role="gestor" class="on">📊 Painel</button>
-  <button data-v="rh" data-role="gestor">👥 Secção RH</button>
   <button data-v="calendario">📅 Calendário</button>
   <button data-v="pedidos" id="tab-pedidos-lbl">🎫 Pedidos</button>
   <button data-v="faltas">⚠️ Faltas</button>
   <button data-v="saldos">🧮 Saldos</button>
+  <!-- ===== recursos humanos ===== -->
+  <button data-v="rh" data-role="gestor">👥 Secção RH</button>
   <button data-v="colaboradores" data-role="gestor">👤 Colaboradores</button>
+  <button data-v="monografias" data-role="gestor">📖 Monografias</button>
   <button data-v="feriados" data-role="gestor">🎉 Feriados</button>
   <button data-v="relatorio" data-role="gestor">📄 Relatório</button>
+  <!-- ===== gestão e finanças ===== -->
   <button data-v="salario" data-role="gerente">💰 Salários</button>
-  <button data-v="caixa" data-role="caixa">🏪 Caixa</button>
   <button data-v="producao" data-role="gestor">🏭 Produção</button>
+  <button data-v="produtividade" data-role="admin">📈 Produtividade</button>
+  <button data-v="orcamento" data-role="gestor">💸 Orçamento</button>
+  <button data-v="contabilidade" data-role="gestor">📒 Contabilidade</button>
   <button data-v="pgca">📚 PGCA</button>
+  <!-- ===== operação e sistema ===== -->
+  <button data-v="caixa" data-role="caixa">🏪 Caixa</button>
   <button data-v="utilizadores" data-role="gerente">🔐 Utilizadores</button>
   <button data-v="config" data-role="admin">⚙️ Config.</button>
 </nav>
@@ -271,7 +279,7 @@ body.show-folha-ft{overflow:hidden}
 <!-- ============ SECÇÃO RH ============ -->
 <section class="view" id="v-rh">
   <h2 class="vt">Secção de RH — gestão de pessoas e férias <span class="mut-txt" id="rh-ano" style="text-transform:none"></span></h2>
-  <div class="perm-note">🧑‍💼 <b>Secção RH</b> — espaço do <b>Gestor de RH</b>: aqui concentram-se todas as atribuições de recursos humanos — colaboradores, pedidos de férias, faltas, saldos, relatórios, feriados e caixa. Escolha abaixo a área que pretende abrir.</div>
+  <div class="perm-note">🧑‍💼 <b>Secção RH</b> — espaço do <b>Gestor de RH</b>: aqui concentram-se as atribuições de recursos humanos — colaboradores, monografias de funções, pedidos de férias, faltas, saldos, relatórios e feriados. <b>Não inclui</b> caixa, contabilidade, orçamento nem salários — essas são áreas separadas na barra superior. Escolha abaixo a área que pretende abrir.</div>
   <div class="cards" id="rh-cards"></div>
   <div class="grid2">
     <div class="panel">
@@ -301,9 +309,60 @@ body.show-folha-ft{overflow:hidden}
       <button data-ir="feriados">Gerir feriados</button>
     </div>
     <div class="panel">
-      <h3 style="margin-top:0">🏪 Caixa e vendas</h3>
-      <p class="mut-txt" style="font-size:13px;margin:4px 0 10px">Operação da caixa: vendas, produtos, estoque e facturação.</p>
-      <button data-ir="caixa">Abrir caixa</button>
+      <h3 style="margin-top:0">📖 Monografias de funções</h3>
+      <p class="mut-txt" style="font-size:13px;margin:4px 0 10px">Descrição das funções da casa: cargo, atribuições, competências e requisitos. Criação e edição pelo administrador do sistema.</p>
+      <button data-ir="monografias">Consultar monografias</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MONOGRAFIAS DE FUNÇÕES ============ -->
+<section class="view" id="v-monografias">
+  <h2 class="vt">📖 Monografias de funções</h2>
+  <div class="perm-note">📋 Descrição de cada <b>função/cargo</b> da casa: objectivo, atribuições, competências e requisitos.
+    <b>Gestor de RH, Gerente e Administrador</b> consultam; <b>criar, editar e apagar é exclusivo do administrador do sistema</b>.</div>
+  <div class="cards" id="mono-cards"></div>
+  <div class="grid2">
+    <div class="panel" id="mono-form-panel">
+      <h3 id="mono-form-titulo" style="margin-top:0">Nova monografia</h3>
+      <form class="f" id="form-mono">
+        <div class="row">
+          <div class="field" style="flex:2;min-width:190px"><label>Cargo / função *</label>
+            <input id="mo-cargo" required autocomplete="off" placeholder="ex.: Técnico de Contabilidade" style="width:100%"></div>
+          <div class="field" style="flex:2;min-width:180px"><label>Título da monografia</label>
+            <input id="mo-titulo" autocomplete="off" placeholder="nome curto (opcional)" style="width:100%"></div>
+        </div>
+        <div class="field"><label>Objectivo da função</label>
+          <textarea id="mo-desc" rows="2" style="width:100%" placeholder="Para que serve esta função na empresa"></textarea></div>
+        <div class="field"><label>Atribuições / funções — uma por linha *</label>
+          <textarea id="mo-atr" rows="5" required style="width:100%" placeholder="Emitir facturas e controlar pagamentos&#10;Conciliar contas correntes&#10;Preparar mapas de IVA"></textarea></div>
+        <div class="row">
+          <div class="field" style="flex:1;min-width:170px"><label>Competências — uma por linha</label>
+            <textarea id="mo-comp" rows="4" style="width:100%" placeholder="Domínio do PGCA&#10;Excel avançado"></textarea></div>
+          <div class="field" style="flex:1;min-width:170px"><label>Requisitos / formação — uma por linha</label>
+            <textarea id="mo-req" rows="4" style="width:100%" placeholder="Licenciatura em Contabilidade&#10;2 anos de experiência"></textarea></div>
+        </div>
+        <div class="row" style="align-items:center;flex-wrap:wrap;gap:8px">
+          <button class="pri" type="submit" id="mono-btn-guardar">+ Criar monografia</button>
+          <button type="button" id="mono-btn-cancelar" style="display:none">Cancelar edição</button>
+          <span class="mut-txt" style="font-size:12px" id="mono-edit-info"></span>
+        </div>
+      </form>
+    </div>
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+        <h3 style="margin:0">Monografias registadas</h3>
+        <div>
+          <button id="btn-mo-csv">⬇ CSV</button>
+          <button id="btn-mo-print">🖨 Imprimir</button>
+        </div>
+      </div>
+      <div class="row" style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-top:8px">
+        <div class="field" style="flex:1;min-width:200px"><label>Procurar</label>
+          <input id="mo-busca" autocomplete="off" placeholder="cargo, atribuição, competência…" style="width:100%"></div>
+      </div>
+      <div id="mono-tab" style="margin-top:8px"></div>
+      <p class="mut-txt" style="font-size:12px;margin-bottom:0">Clique em <b>Ver</b> para consultar a monografia completa, em <b>Editar</b> para a alterar (administrador) e use a pesquisa para filtrar por qualquer palavra do cargo, das atribuições ou das competências.</p>
     </div>
   </div>
 </section>
@@ -506,7 +565,7 @@ body.show-folha-ft{overflow:hidden}
 
 <!-- ============ CAIXA, VENDAS E CONTABILIDADE ============ -->
 <section class="view" id="v-caixa">
-  <h2 class="vt">Caixa, vendas e contabilidade <span class="mut-txt" style="text-transform:none">— registar vendas, produtos, estoque, facturas, orçamento e resultado</span></h2>
+  <h2 class="vt">Caixa e vendas <span class="mut-txt" style="text-transform:none">— operação: registar vendas, ler códigos, produtos, estoque, facturas e histórico</span></h2>
 
   <nav class="subtabs" id="caixa-tabs">
     <button data-cv="vendas" class="on">🛒 Vendas (caixa)</button>
@@ -514,9 +573,6 @@ body.show-folha-ft{overflow:hidden}
     <button data-cv="estoque">📊 Estoque</button>
     <button data-cv="facturas">🧾 Facturação</button>
     <button data-cv="historico">📅 Histórico de vendas</button>
-    <button data-cv="produtividade">📈 Produtividade</button>
-    <button data-cv="orcamento">💰 Orçamento</button>
-    <button data-cv="contabilidade">📒 Contabilidade</button>
   </nav>
 
   <!-- ---------- VENDAS ---------- -->
@@ -770,8 +826,12 @@ body.show-folha-ft{overflow:hidden}
     </div>
   </div>
 
-  <!-- ---------- PRODUTIVIDADE ---------- -->
-  <div class="cv" id="cv-produtividade">
+</section>
+
+<!-- ============ PRODUTIVIDADE (rendimento) ============ -->
+<section class="view" id="v-produtividade">
+  <h2 class="vt">📈 Produtividade — rendimento por colaborador <span class="mut-txt" style="text-transform:none">— reservado ao administrador do sistema</span></h2>
+  <div id="cv-produtividade">
     <div class="cards" id="cv-cards-prod"></div>
     <div class="panel">
       <div class="row" style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap">
@@ -784,9 +844,12 @@ body.show-folha-ft{overflow:hidden}
       <p class="mut-txt" style="font-size:12px;margin-bottom:0">Produtividade = vendas efectuadas por cada colaborador (vendedor) no período. Facturas emitidas entram como vendas.</p>
     </div>
   </div>
+</section>
 
-  <!-- ---------- CONTABILIDADE ---------- -->
-  <div class="cv" id="cv-contabilidade">
+<!-- ============ CONTABILIDADE ============ -->
+<section class="view" id="v-contabilidade">
+  <h2 class="vt">📒 Contabilidade — lançamentos e contas do PGCA <span class="mut-txt" style="text-transform:none">— receitas, despesas e mapa por mês (secção de gestão, fora da caixa)</span></h2>
+  <div id="cv-contabilidade">
     <div class="cards" id="cv-cards-contab"></div>
     <div class="grid2">
       <div class="panel">
@@ -831,9 +894,12 @@ body.show-folha-ft{overflow:hidden}
       <div id="cv-lanc-tab" style="margin-top:12px"></div>
     </div>
   </div>
+</section>
 
-  <!-- ============ ORÇAMENTO (fluxo de entradas e saídas de caixa) ============ -->
-  <div class="cv" id="cv-orcamento">
+<!-- ============ ORÇAMENTO (fluxo de entradas e saídas de caixa) ============ -->
+<section class="view" id="v-orcamento">
+  <h2 class="vt">💸 Orçamento — fluxo de entradas e saídas <span class="mut-txt" style="text-transform:none">— movimentos de caixa, comprovativos e resumo por mês</span></h2>
+  <div id="cv-orcamento">
     <div class="cards" id="cv-cards-orc"></div>
     <div class="grid2">
       <div class="panel">
@@ -1002,7 +1068,7 @@ body.show-folha-ft{overflow:hidden}
   </div>
   <div class="panel">
     <h3 style="margin-top:0">🧾 Usar o PGCA nos lançamentos</h3>
-    <p class="mut-txt" style="font-size:13px;margin:4px 0 0">Na secção <b>🏪 Caixa → 📒 Contabilidade</b>, cada lançamento (receita ou despesa) pode ser associado a uma <b>conta do PGCA</b> — a aplicação sugere a conta certa consoante a categoria escolhida e pode ser alterada manualmente. Consulte aqui o plano oficial para confirmar códigos e designações.</p>
+    <p class="mut-txt" style="font-size:13px;margin:4px 0 0">Na secção <b>📒 Contabilidade</b>, cada lançamento (receita ou despesa) pode ser associado a uma <b>conta do PGCA</b> — a aplicação sugere a conta certa consoante a categoria escolhida e pode ser alterada manualmente. Consulte aqui o plano oficial para confirmar códigos e designações.</p>
     <p class="mut-txt" style="font-size:12px;margin:8px 0 0">As <b>classes 0 (Contas de ordem)</b> e <b>9 (Contabilidade analítica)</b> são de uso facultativo e não têm lista de contas fixa — cada empresa desenvolve as suas sub-rubricas.</p>
   </div>
 </section>
@@ -1036,10 +1102,10 @@ body.show-folha-ft{overflow:hidden}
 <!-- ============ UTILIZADORES ============ -->
 <section class="view" id="v-utilizadores">
   <h2 class="vt">Utilizadores e acessos</h2>
-  <div class="perm-note"><b>Administrador do sistema:</b> acesso total — cria e elimina utilizadores, define papéis, associa cada utilizador a um colaborador, altera as definições da aplicação (nome, cores, nuvem) e pode <b>aprovar pedidos mesmo com colisão</b>.<br>
-     <b>Gerente:</b> gere a equipa e o negócio — utilizadores, colaboradores, pedidos, faltas, saldos, <b>folha de salário</b>, relatórios e <b>toda a Caixa e Vendas</b> (inclui anular vendas e facturas concluídas); não altera as definições da aplicação nem apaga dados.<br>
-     <b>Gestor de RH (secção RH):</b> gere o dia-a-dia das pessoas e férias na <b>Secção RH</b> — vê todos os colaboradores e pedidos, aprova/rejeita (inclusive com colisão), marca faltas, vê saldos, feriados, relatórios e a Caixa — mas <b>não</b> pode alterar utilizadores nem definições do sistema.<br>
-     <b>Funcionário de caixa:</b> só acede ao separador <b>Caixa e Vendas</b> (leitor de código de barras, vendas, produtos, estoque, facturação e histórico de vendas) e aos seus próprios dados de férias; não vê produtividade, orçamento nem contabilidade, <b>não vê o rendimento mensal</b> (total de vendas do mês), <b>não pode anular vendas ou facturas já concluídas</b> — anular fica para o administrador do sistema ou o gerente — e <b>não pode ativar/desativar produtos</b> sem autorização de um gerente ou do administrador do sistema.<br>
+  <div class="perm-note"><b>Administrador do sistema:</b> acesso total — cria e elimina utilizadores, define papéis, associa cada utilizador a um colaborador, altera as definições da aplicação (nome, cores, nuvem), <b>cria, edita e apaga as monografias de funções</b> e pode <b>aprovar pedidos mesmo com colisão</b>.<br>
+     <b>Gerente:</b> gere a equipa e o negócio — utilizadores, colaboradores, pedidos, faltas, saldos, <b>folha de salário</b>, relatórios, <b>Contabilidade</b>, <b>Orçamento</b> e <b>toda a Caixa e Vendas</b> (inclui anular vendas e facturas concluídas); não altera as definições da aplicação nem apaga dados. O <b>rendimento mensal</b> (📈 Produtividade) é exclusivo do administrador do sistema.<br>
+     <b>Gestor de RH (secção RH):</b> gere o dia-a-dia das pessoas e férias — na <b>Secção RH</b> concentram-se colaboradores, <b>monografias de funções</b>, pedidos de férias, faltas, saldos, relatórios e feriados; tem ainda <b>Contabilidade</b> e <b>Orçamento</b> (secções próprias do topo) e acesso à Caixa — mas <b>não</b> pode alterar utilizadores, não vê <b>Salários</b> nem <b>Produtividade</b> e <b>não</b> pode criar/editar monografias (só o administrador).<br>
+     <b>Funcionário de caixa:</b> só acede ao separador <b>Caixa e Vendas</b> (leitor de código de barras, vendas, produtos, estoque, facturação e histórico de vendas) e aos seus próprios dados de férias; <b>não acede às secções de gestão</b> — 📈 Produtividade, 💸 Orçamento e 📒 Contabilidade ficam no topo, reservadas — <b>não vê o rendimento mensal</b> (total de vendas do mês), <b>não pode anular vendas ou facturas já concluídas</b> — anular fica para o administrador do sistema ou o gerente — e <b>não pode ativar/desativar produtos</b> sem autorização de um gerente ou do administrador do sistema.<br>
      <b>Utilizador comum:</b> só vê os seus próprios dados, marca as suas férias e, se houver colisão no mesmo cargo/função/serviço/departamento, o pedido fica <b>pendente de aprovação</b>.</div>
   <div class="panel">
     <h3 style="margin-top:0">Criar utilizador</h3>
@@ -1050,7 +1116,7 @@ body.show-folha-ft{overflow:hidden}
         <div class="field"><label>Papel</label><select id="u-papel">
           <option value="utilizador">Utilizador comum (só os seus dados)</option>
           <option value="caixa">Funcionário de caixa (só a Caixa e Vendas)</option>
-          <option value="gestor">Gestor de RH (secção de RH: colaboradores, férias, faltas e relatórios)</option>
+          <option value="gestor">Gestor de RH (secção de RH: colaboradores, monografias, férias, faltas e relatórios)</option>
           <option value="gerente">Gerente (férias, utilizadores, salários e caixa)</option>
           <option value="admin">Administrador do sistema (acesso total)</option>
         </select></div>
@@ -1294,7 +1360,7 @@ body.show-folha-ft{overflow:hidden}
 /* ================== BASE ================== */
 const KEY = "planoFeriasDB_v1";
 const LISTAS = ["colaboradores","feriados","faltas","pedidos","utilizadores","produtos","vendas","faturas","movEstoque","lancamentos","pagsal","orcamento",
-                "orcProducao","gastosProducao","fluxoProducao"];
+                "orcProducao","gastosProducao","fluxoProducao","monografias"];
 let DIAS_DIREITO = 22;
 const MESES = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
 const DOW = ["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
@@ -1540,7 +1606,7 @@ function nomePapel(p){
 }
 const PAPEIS = [["utilizador","Utilizador comum (só os seus dados)"],
                 ["caixa","Funcionário de caixa (só a Caixa e Vendas)"],
-                ["gestor","Gestor de RH (secção de RH — férias, faltas e colaboradores)"],
+                ["gestor","Gestor de RH (secção de RH — férias, faltas, colaboradores e monografias)"],
                 ["gerente","Gerente (férias, utilizadores, salários e caixa)"],
                 ["admin","Administrador do sistema (acesso total)"]];
 /** Pode aceder a uma vista? data-role vazio = todos; "caixa" = quem mexe na caixa; "gestor" = Gestor de RH (+gerente/admin); "gerente" = gerente+admin; "admin" = só o admin do sistema */
@@ -1679,14 +1745,9 @@ function aplicarPermissoes(){
   document.querySelectorAll("nav.tabs button").forEach(b=>{
     b.style.display = podeAceder(b.dataset.role) ? "" : "none";
   });
-  /* funcionário de caixa: só as áreas de operação da caixa (não vê produtividade, orçamento nem contabilidade)
-     e o rendimento mensal (cartão "Vendas do mês" + secção 📈 Produtividade) é reservado ao administrador */
-  document.querySelectorAll("#caixa-tabs button").forEach(b=>{
-    const cv = b.dataset.cv;
-    const oculto = (soCaixa() && ["produtividade","contabilidade","orcamento"].indexOf(cv)>=0)
-                || (cv==="produtividade" && !sistema);
-    b.style.display = oculto ? "none" : "";
-  });
+  /* os separadores da caixa são todos de operação (vendas, produtos, estoque, facturação,
+     histórico) — quem tem acesso à caixa vê todos; gestão (produtividade, orçamento,
+     contabilidade) ficou em secções próprias do topo, com os seus data-role */
   const tp = document.getElementById("tab-pedidos-lbl");
   if(tp) tp.textContent = admin ? "🎫 Pedidos de férias" : "🎫 As minhas férias";
   const chip = document.getElementById("user-chip");
@@ -1704,6 +1765,7 @@ function aplicarPermissoes(){
   set("btn-import", sistema);
   set("btn-reset", sistema);
   set("cfg-min-field", sistema);
+  set("mono-form-panel", sistema);   /* criar/editar/apagar monografias: só o administrador do sistema */
   const nota = document.getElementById("p-nota");
   if(nota) nota.innerHTML = admin
     ? "Pode marcar pedidos para qualquer colaborador e <b>aprovar pedidos mesmo com colisão</b>."
@@ -3025,8 +3087,7 @@ document.querySelectorAll("#caixa-tabs button").forEach(b=>b.addEventListener("c
 
 function renderCaixa(){
   if(!document.getElementById("v-caixa")) return;
-  if(soCaixa() && (cvTab==="produtividade" || cvTab==="contabilidade" || cvTab==="orcamento")) cvTab = "vendas";
-  if(cvTab==="produtividade" && !ehAdminSistema()) cvTab = "vendas";   /* rendimento: só o administrador do sistema */
+  if(["vendas","produtos","estoque","facturas","historico"].indexOf(cvTab)<0) cvTab = "vendas";
   document.querySelectorAll("#caixa-tabs button").forEach(x=>x.classList.toggle("on", x.dataset.cv===cvTab));
   document.querySelectorAll("#v-caixa .cv").forEach(s=>s.classList.toggle("on", s.id==="cv-"+cvTab));
   if(cvTab==="vendas") renderCvVendas();
@@ -3034,9 +3095,6 @@ function renderCaixa(){
   else if(cvTab==="estoque") renderCvEstoque();
   else if(cvTab==="facturas") renderCvFacturas();
   else if(cvTab==="historico") renderCvHistorico();
-  else if(cvTab==="produtividade") renderCvProdutividade();
-  else if(cvTab==="orcamento") renderCvOrcamento();
-  else if(cvTab==="contabilidade") renderCvContabilidade();
 }
 
 /* ---------- VENDAS ---------- */
@@ -4222,6 +4280,7 @@ function lancNoPeriodo(de,ate){
     .filter(l=>(!de || l.data>=de) && (!ate || l.data<=ate));
 }
 function renderCvContabilidade(){
+  if(!ehAdmin()) return;                 /* secção de gestão: gestor, gerente e administrador (igual ao data-role) */
   if(!cbDe){
     cbDe = HOJE.slice(0,7)+"-01";
     cbAte = HOJE;
@@ -6374,20 +6433,147 @@ function renderRh(){
   const ativos = (db.colaboradores||[]).filter(c=>c.ativo!==false).length;
   const pend = (db.pedidos||[]).filter(p=>p.estado==="pendente").length;
   const faltasMes = (db.faltas||[]).filter(f=>f.data && f.data.slice(0,7)===HOJE.slice(0,7)).length;
-  const users = (db.utilizadores||[]).length;
+  const monos = (db.monografias||[]).length;
   el.innerHTML =
     `<div class="card blue"><div class="lbl">Colaboradores activos</div><div class="val">${ativos}</div><div class="note">no cadastro de RH</div></div>`+
     `<div class="card orange"><div class="lbl">Pedidos por aprovar</div><div class="val">${pend}</div><div class="note">aguardam decisão</div></div>`+
     `<div class="card red"><div class="lbl">Faltas no mês</div><div class="val">${faltasMes}</div><div class="note">${HOJE.slice(0,7)}</div></div>`+
-    `<div class="card green"><div class="lbl">Utilizadores</div><div class="val">${users}</div><div class="note">com acesso à aplicação</div></div>`;
+    `<div class="card green"><div class="lbl">Monografias de funções</div><div class="val">${monos}</div><div class="note">descrições de funções registadas</div></div>`;
   const t = document.getElementById("rh-ano");
   if(t) t.textContent = "— ano de referência " + anoBase;
 }
+/* ================== MONOGRAFIAS DE FUNÇÕES (criar/editar: admin do sistema) ================== */
+let monoEditId = null;
+function listaMonografias(){ return Array.isArray(db.monografias) ? db.monografias : []; }
+function linhasDe(txt){ return String(txt||"").split("\n").map(s=>s.trim()).filter(Boolean); }
+function monografiasFiltradas(){
+  const l = listaMonografias();
+  const q = (document.getElementById("mo-busca").value||"").trim().toLowerCase();
+  if(!q) return l;
+  return l.filter(m=>[m.cargo,m.titulo,m.desc].concat(m.atribuicoes||[],m.competencias||[],m.requisitos||[])
+    .join(" ").toLowerCase().indexOf(q)>=0);
+}
+function renderMonografias(){
+  const cg = document.getElementById("mono-cards"); if(!cg) return;
+  const l = listaMonografias();
+  const atr = l.reduce((s,m)=>s+((m.atribuicoes||[]).length),0);
+  const ult = l.map(m=>m.actualizado||m.criado).filter(Boolean).sort().pop();
+  cg.innerHTML =
+    `<div class="card blue"><div class="lbl">Monografias</div><div class="val">${l.length}</div><div class="note">funções descritas</div></div>`+
+    `<div class="card green"><div class="lbl">Atribuições descritas</div><div class="val">${atr}</div><div class="note">no total</div></div>`+
+    `<div class="card orange"><div class="lbl">Última actualização</div><div class="val" style="font-size:20px">${ult?fmt(ult):"—"}</div><div class="note">data da última alteração</div></div>`;
+  const t = document.getElementById("mono-tab"); if(!t) return;
+  if(!l.length){
+    t.innerHTML = `<p class="mut-txt">Ainda não há monografias registadas${ehAdminSistema()?" — use o formulário ao lado para criar a primeira.":" — aguarde que o administrador do sistema as crie."}</p>`;
+    return;
+  }
+  const ls = monografiasFiltradas();
+  if(!ls.length){ t.innerHTML = `<p class="mut-txt">Nada corresponde à pesquisa.</p>`; return; }
+  const rows = ls.map(m=>`<tr>
+    <td><b>${esc(m.titulo||m.cargo)}</b>${m.titulo?`<div class="mut-txt" style="font-size:11px">${esc(m.cargo)}</div>`:""}</td>
+    <td class="num">${(m.atribuicoes||[]).length}</td>
+    <td class="num">${(m.competencias||[]).length}</td>
+    <td>${m.actualizado?fmt(m.actualizado):"—"}</td>
+    <td style="white-space:nowrap">
+      <button class="sm" data-mover="${m.id}">Ver</button>
+      ${ehAdminSistema()?`<button class="sm" data-moedit="${m.id}">Editar</button> <button class="sm danger" data-moapag="${m.id}">Apagar</button>`:""}
+    </td></tr>`).join("");
+  t.innerHTML = `<table><tr><th>Função / cargo</th><th class="num">Atribuições</th><th class="num">Compet.</th><th>Actualizado</th><th></th></tr>${rows}</table>`;
+  t.querySelectorAll("[data-mover]").forEach(b=>b.addEventListener("click",()=>verMonografia(b.dataset.mover)));
+  t.querySelectorAll("[data-moedit]").forEach(b=>b.addEventListener("click",()=>editarMonografia(b.dataset.moedit)));
+  t.querySelectorAll("[data-moapag]").forEach(b=>b.addEventListener("click",()=>apagarMonografia(b.dataset.moapag)));
+}
+function verMonografia(id){
+  const m = listaMonografias().find(x=>x.id===id); if(!m) return;
+  const lista = arr => (arr&&arr.length) ? `<ul style="margin:4px 0 0;padding-left:18px">`+arr.map(x=>`<li>${esc(x)}</li>`).join("")+`</ul>` : `<p class="mut-txt" style="margin:4px 0 0">—</p>`;
+  openModal(`<h3>${esc(m.titulo||m.cargo)}</h3>
+    ${m.titulo?`<p class="mut-txt" style="margin-top:-6px">${esc(m.cargo)}</p>`:""}
+    ${m.desc?`<p style="margin:8px 0 0">${esc(m.desc)}</p>`:""}
+    <h4 style="margin:12px 0 2px">Atribuições / funções</h4>${lista(m.atribuicoes)}
+    <h4 style="margin:12px 0 2px">Competências</h4>${lista(m.competencias)}
+    <h4 style="margin:12px 0 2px">Requisitos / formação</h4>${lista(m.requisitos)}
+    <p class="mut-txt" style="font-size:11.5px;margin-top:12px">Criada em ${m.criado?fmt(m.criado):"—"}${m.por?" por "+esc(m.por):""} · última actualização ${m.actualizado?fmt(m.actualizado):"—"}</p>
+    <div style="text-align:right;margin-top:8px"><button id="mono-ver-fechar">Fechar</button></div>`);
+  const f = document.getElementById("mono-ver-fechar");
+  if(f) f.addEventListener("click", closeModal);
+}
+function limparFormMono(){
+  monoEditId = null;
+  ["mo-cargo","mo-titulo","mo-desc","mo-atr","mo-comp","mo-req"].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=""; });
+  const h = document.getElementById("mono-form-titulo"); if(h) h.textContent = "Nova monografia";
+  const b = document.getElementById("mono-btn-guardar"); if(b) b.textContent = "+ Criar monografia";
+  const c = document.getElementById("mono-btn-cancelar"); if(c) c.style.display = "none";
+  const i = document.getElementById("mono-edit-info"); if(i) i.textContent = "";
+}
+function editarMonografia(id){
+  if(!ehAdminSistema()) return;
+  const m = listaMonografias().find(x=>x.id===id); if(!m) return;
+  monoEditId = id;
+  const set = (v,x)=>{ const el=document.getElementById(v); if(el) el.value = x||""; };
+  set("mo-cargo", m.cargo); set("mo-titulo", m.titulo); set("mo-desc", m.desc);
+  set("mo-atr", (m.atribuicoes||[]).join("\n"));
+  set("mo-comp", (m.competencias||[]).join("\n"));
+  set("mo-req", (m.requisitos||[]).join("\n"));
+  const h = document.getElementById("mono-form-titulo"); if(h) h.textContent = "Editar monografia: " + (m.titulo||m.cargo);
+  const b = document.getElementById("mono-btn-guardar"); if(b) b.textContent = "Guardar alterações";
+  const c = document.getElementById("mono-btn-cancelar"); if(c) c.style.display = "";
+  const i = document.getElementById("mono-edit-info"); if(i) i.textContent = "A editar — " + (m.titulo||m.cargo);
+  irPara("monografias");
+  const el = document.getElementById("mo-cargo"); if(el) el.focus();
+}
+function apagarMonografia(id){
+  if(!ehAdminSistema()) return;
+  const m = listaMonografias().find(x=>x.id===id); if(!m) return;
+  if(!confirm("Apagar a monografia de "+(m.titulo||m.cargo)+"?\nEsta acção não pode ser desfeita.")) return;
+  db.monografias = listaMonografias().filter(x=>x.id!==id);
+  if(monoEditId===id) limparFormMono();
+  save(); renderMonografias(); renderRh();
+}
+document.getElementById("form-mono").addEventListener("submit", e=>{
+  e.preventDefault();
+  if(!ehAdminSistema()) return;                       /* criar/editar: só o administrador do sistema */
+  const cargo = val("mo-cargo");
+  const atr = linhasDe(document.getElementById("mo-atr").value);
+  if(!cargo || !atr.length) return;
+  const dados = {
+    cargo,
+    titulo: val("mo-titulo"),
+    desc: val("mo-desc"),
+    atribuicoes: atr,
+    competencias: linhasDe(document.getElementById("mo-comp").value),
+    requisitos: linhasDe(document.getElementById("mo-req").value),
+    actualizado: HOJE,
+    por: sessao ? sessao.username : ""
+  };
+  if(monoEditId){
+    const m = listaMonografias().find(x=>x.id===monoEditId);
+    if(m) Object.assign(m, dados);
+  }else{
+    listaMonografias().push(Object.assign({id:uid(), criado:HOJE}, dados));
+  }
+  limparFormMono();
+  save(); renderMonografias(); renderRh();
+});
+document.getElementById("mono-btn-cancelar").addEventListener("click", limparFormMono);
+document.getElementById("mo-busca").addEventListener("input", renderMonografias);
+document.getElementById("btn-mo-print").addEventListener("click", ()=>window.print());
+document.getElementById("btn-mo-csv").addEventListener("click", ()=>{
+  const rows = [["Monografias de funções"], ["Gerado em", HOJE], [],
+    ["Função / cargo","Título","Objectivo","Atribuições","Competências","Requisitos","Actualizado","Criada em","Por"]];
+  monografiasFiltradas().forEach(m=>rows.push([
+    m.cargo, m.titulo||"", m.desc||"",
+    (m.atribuicoes||[]).join(" | "), (m.competencias||[]).join(" | "), (m.requisitos||[]).join(" | "),
+    m.actualizado||"", m.criado||"", m.por||""]));
+  baixar("monografias-funcoes-"+HOJE+".csv", csv(rows));
+});
+
 function renderAll(){
   if(!sessao) return;
   aplicarPermissoes();
   renderPainel(); renderRh(); renderCalendario(); renderColab(); renderPedidos(); renderFaltas();
   renderSaldos(); renderSalario(); renderFeriados(); renderCaixa(); renderProducao(); renderPgca(); renderRelatorio(); renderUtilizadores(); renderConfig();
+  renderMonografias();                                  /* secção própria (fora do RH administrativo) */
+  renderCvProdutividade(); renderCvContabilidade(); renderCvOrcamento();   /* antigas áreas da caixa, agora secções do topo */
 }
 
 /* ---------- navegação ---------- */
