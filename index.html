@@ -26,6 +26,7 @@ nav.tabs{display:flex;gap:4px;background:linear-gradient(180deg,#1e3a8a,#1d4ed8)
 nav.tabs button{background:transparent;color:#c7d7fe;border:0;padding:10px 13px;font-size:13px;cursor:pointer;border-radius:10px 10px 0 0;white-space:nowrap;font-weight:600;transition:background .15s,color .15s}
 nav.tabs button:hover{background:rgba(255,255,255,.16);color:#fff}
 nav.tabs button.on{background:var(--bg);color:#1e3a8a;font-weight:700;box-shadow:0 -4px 10px rgba(29,78,216,.18)}
+nav.tabs .grp{flex:0 0 1px;width:1px;height:22px;align-self:center;background:rgba(255,255,255,.3);margin:0 5px}
 main{padding:20px;max-width:1400px;margin:0 auto}
 section.view{display:none}
 section.view.on{display:block;animation:vin .18s ease}
@@ -228,21 +229,24 @@ body.show-folha-ft{overflow:hidden}
   <button data-v="painel" data-role="gestor" class="on">📊 Painel</button>
   <button data-v="calendario">📅 Calendário</button>
   <button data-v="pedidos" id="tab-pedidos-lbl">🎫 Pedidos</button>
-  <button data-v="faltas">⚠️ Faltas</button>
   <button data-v="saldos">🧮 Saldos</button>
-  <!-- ===== recursos humanos ===== -->
+  <span class="grp" aria-hidden="true"></span>
+  <!-- ===== secção RH: pessoas, férias, faltas e remuneração ===== -->
   <button data-v="rh" data-role="gestor">👥 Secção RH</button>
   <button data-v="colaboradores" data-role="gestor">👤 Colaboradores</button>
+  <button data-v="faltas">⚠️ Faltas</button>
+  <button data-v="salario" data-role="gerente">💰 Salários</button>
+  <button data-v="produtividade" data-role="admin">📈 Produtividade</button>
   <button data-v="monografias" data-role="gestor">📖 Monografias</button>
   <button data-v="feriados" data-role="gestor">🎉 Feriados</button>
   <button data-v="relatorio" data-role="gestor">📄 Relatório</button>
+  <span class="grp" aria-hidden="true"></span>
   <!-- ===== gestão e finanças ===== -->
-  <button data-v="salario" data-role="gerente">💰 Salários</button>
   <button data-v="producao" data-role="gestor">🏭 Produção</button>
-  <button data-v="produtividade" data-role="admin">📈 Produtividade</button>
   <button data-v="orcamento" data-role="gestor">💸 Orçamento</button>
   <button data-v="contabilidade" data-role="gestor">📒 Contabilidade</button>
   <button data-v="pgca">📚 PGCA</button>
+  <span class="grp" data-role="caixa" aria-hidden="true"></span>
   <!-- ===== operação e sistema ===== -->
   <button data-v="caixa" data-role="caixa">🏪 Caixa</button>
   <button data-v="utilizadores" data-role="gerente">🔐 Utilizadores</button>
@@ -278,8 +282,8 @@ body.show-folha-ft{overflow:hidden}
 
 <!-- ============ SECÇÃO RH ============ -->
 <section class="view" id="v-rh">
-  <h2 class="vt">Secção de RH — gestão de pessoas e férias <span class="mut-txt" id="rh-ano" style="text-transform:none"></span></h2>
-  <div class="perm-note">🧑‍💼 <b>Secção RH</b> — espaço do <b>Gestor de RH</b>: aqui concentram-se as atribuições de recursos humanos — colaboradores, monografias de funções, pedidos de férias, faltas, saldos, relatórios e feriados. <b>Não inclui</b> caixa, contabilidade, orçamento nem salários — essas são áreas separadas na barra superior. Escolha abaixo a área que pretende abrir.</div>
+  <h2 class="vt">Secção de RH — pessoas, férias, faltas e salários <span class="mut-txt" id="rh-ano" style="text-transform:none"></span></h2>
+  <div class="perm-note">🧑‍💼 <b>Secção RH</b> — espaço do <b>Gestor de RH</b>: aqui concentram-se as atribuições de recursos humanos — <b>colaboradores, faltas, monografias de funções, pedidos de férias, saldos, relatórios e feriados</b>, e também <b>Salários</b> (gerente e administrador) e <b>Produtividade</b> (só o administrador do sistema). <b>Não inclui</b> caixa, contabilidade nem orçamento — essas são áreas separadas na barra superior. Escolha abaixo a área que pretende abrir.</div>
   <div class="cards" id="rh-cards"></div>
   <div class="grid2">
     <div class="panel">
@@ -296,6 +300,16 @@ body.show-folha-ft{overflow:hidden}
       <h3 style="margin-top:0">⚠️ Mapa de faltas</h3>
       <p class="mut-txt" style="font-size:13px;margin:4px 0 10px">Registar faltas justificadas (não descontam) e injustificadas (1 dia · meias 0,5).</p>
       <button class="pri" data-ir="faltas">Abrir mapa de faltas</button>
+    </div>
+    <div class="panel" data-role="gerente">
+      <h3 style="margin-top:0">💰 Salários</h3>
+      <p class="mut-txt" style="font-size:13px;margin:4px 0 10px">Folha de salário mensal de cada colaborador: vencimento, subsídios, descontos e abonos.</p>
+      <button data-ir="salario">Abrir folha de salários</button>
+    </div>
+    <div class="panel" data-role="admin">
+      <h3 style="margin-top:0">📈 Produtividade</h3>
+      <p class="mut-txt" style="font-size:13px;margin:4px 0 10px">Rendimento do período: receita, lucro bruto e ticket médio — reservado ao administrador do sistema.</p>
+      <button data-ir="produtividade">Abrir produtividade</button>
     </div>
     <div class="panel">
       <h3 style="margin-top:0">🧮 Saldos e relatórios</h3>
@@ -1104,7 +1118,7 @@ body.show-folha-ft{overflow:hidden}
   <h2 class="vt">Utilizadores e acessos</h2>
   <div class="perm-note"><b>Administrador do sistema:</b> acesso total — cria e elimina utilizadores, define papéis, associa cada utilizador a um colaborador, altera as definições da aplicação (nome, cores, nuvem), <b>cria, edita e apaga as monografias de funções</b> e pode <b>aprovar pedidos mesmo com colisão</b>.<br>
      <b>Gerente:</b> gere a equipa e o negócio — utilizadores, colaboradores, pedidos, faltas, saldos, <b>folha de salário</b>, relatórios, <b>Contabilidade</b>, <b>Orçamento</b> e <b>toda a Caixa e Vendas</b> (inclui anular vendas e facturas concluídas); não altera as definições da aplicação nem apaga dados. O <b>rendimento mensal</b> (📈 Produtividade) é exclusivo do administrador do sistema.<br>
-     <b>Gestor de RH (secção RH):</b> gere o dia-a-dia das pessoas e férias — na <b>Secção RH</b> concentram-se colaboradores, <b>monografias de funções</b>, pedidos de férias, faltas, saldos, relatórios e feriados; tem ainda <b>Contabilidade</b> e <b>Orçamento</b> (secções próprias do topo) e acesso à Caixa — mas <b>não</b> pode alterar utilizadores, não vê <b>Salários</b> nem <b>Produtividade</b> e <b>não</b> pode criar/editar monografias (só o administrador).<br>
+     <b>Gestor de RH (secção RH):</b> gere o dia-a-dia das pessoas e férias — na <b>Secção RH</b> concentram-se <b>colaboradores, faltas, monografias de funções</b>, pedidos de férias, saldos, relatórios e feriados (os quatro primeiros são também separadores próprios, logo a seguir à Secção RH na barra); tem ainda <b>Contabilidade</b> e <b>Orçamento</b> (secções próprias do topo) e acesso à Caixa — mas <b>não</b> pode alterar utilizadores, <b>não vê Salários nem Produtividade</b> (cartões da mesma secção, reservados a gerente/administrador) e <b>não</b> pode criar/editar monografias (só o administrador).<br>
      <b>Funcionário de caixa:</b> só acede ao separador <b>Caixa e Vendas</b> (leitor de código de barras, vendas, produtos, estoque, facturação e histórico de vendas) e aos seus próprios dados de férias; <b>não acede às secções de gestão</b> — 📈 Produtividade, 💸 Orçamento e 📒 Contabilidade ficam no topo, reservadas — <b>não vê o rendimento mensal</b> (total de vendas do mês), <b>não pode anular vendas ou facturas já concluídas</b> — anular fica para o administrador do sistema ou o gerente — e <b>não pode ativar/desativar produtos</b> sem autorização de um gerente ou do administrador do sistema.<br>
      <b>Utilizador comum:</b> só vê os seus próprios dados, marca as suas férias e, se houver colisão no mesmo cargo/função/serviço/departamento, o pedido fica <b>pendente de aprovação</b>.</div>
   <div class="panel">
@@ -1742,8 +1756,12 @@ document.addEventListener("click", e=>{
 function aplicarPermissoes(){
   const admin = ehAdmin();
   const sistema = ehAdminSistema();
-  document.querySelectorAll("nav.tabs button").forEach(b=>{
+  document.querySelectorAll("nav.tabs button, nav.tabs [data-role]").forEach(b=>{
     b.style.display = podeAceder(b.dataset.role) ? "" : "none";
+  });
+  /* cartões da Secção RH com papel próprio (Salários = gerente/admin, Produtividade = admin) */
+  document.querySelectorAll("#v-rh [data-role]").forEach(el=>{
+    el.style.display = podeAceder(el.dataset.role) ? "" : "none";
   });
   /* os separadores da caixa são todos de operação (vendas, produtos, estoque, facturação,
      histórico) — quem tem acesso à caixa vê todos; gestão (produtividade, orçamento,
@@ -6821,7 +6839,9 @@ function abrirFolhaFatura(f){
 }
 document.getElementById("folhaf-print").addEventListener("click",()=>window.print());
 document.getElementById("folhaf-close").addEventListener("click",fecharFolhaFatura);
-window.addEventListener("afterprint",()=>document.body.classList.remove("show-folha-ft"));
+/* A folha da factura FICA ABERTA depois de imprimir (não há "afterprint" que a
+   feche): imprimir de novo ou guardar como PDF volta a sair só com a factura e
+   nunca com o ecrã da caixa. Sai com o botão "Fechar" da barra da folha. */
 document.getElementById("r-ano").addEventListener("change",e=>{ relAno=e.target.value; renderRelatorio(); });
 document.getElementById("r-estado").addEventListener("change",e=>{ relEstado=e.target.value; renderRelatorio(); });
 document.getElementById("r-colab").addEventListener("change",()=>renderRelatorio());
