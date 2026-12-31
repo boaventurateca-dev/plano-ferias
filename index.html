@@ -235,7 +235,7 @@ body.show-folha-ft{overflow:hidden}
   <button data-v="rh" data-role="gestor">👥 Secção RH</button>
   <button data-v="colaboradores" data-role="gestor">👤 Colaboradores</button>
   <button data-v="faltas">⚠️ Faltas</button>
-  <button data-v="salario" data-role="gerente">💰 Salários</button>
+  <button data-v="salario" data-role="gerente,contabilista">💰 Salários</button>
   <button data-v="produtividade" data-role="admin">📈 Produtividade</button>
   <button data-v="monografias" data-role="gestor">📖 Monografias</button>
   <button data-v="feriados" data-role="gestor">🎉 Feriados</button>
@@ -243,8 +243,8 @@ body.show-folha-ft{overflow:hidden}
   <span class="grp" aria-hidden="true"></span>
   <!-- ===== gestão e finanças ===== -->
   <button data-v="producao" data-role="gestor">🏭 Produção</button>
-  <button data-v="orcamento" data-role="gestor">💸 Orçamento</button>
-  <button data-v="contabilidade" data-role="gestor">📒 Contabilidade</button>
+  <button data-v="orcamento" data-role="gestor,contabilista">💸 Orçamento</button>
+  <button data-v="contabilidade" data-role="gestor,contabilista">📒 Contabilidade</button>
   <button data-v="pgca">📚 PGCA</button>
   <span class="grp" data-role="caixa" aria-hidden="true"></span>
   <!-- ===== operação e sistema ===== -->
@@ -616,7 +616,8 @@ body.show-folha-ft{overflow:hidden}
               <option value="credito">Crédito (pagar depois)</option>
               <option value="parcelada">Parcelada (prestações)</option>
             </select></div>
-            <div class="field" style="flex:1;min-width:170px"><label>Vendedor</label><select id="v-vendedor"></select></div>
+            <div class="field" style="flex:1;min-width:190px"><label>Vendedor <span class="mut-txt" style="font-weight:400">(automático)</span></label>
+              <input id="v-vendedor" readonly style="width:100%;background:#f1f5f9;cursor:default" title="Definido automaticamente: na caixa o vendedor é sempre o utilizador em sessão"></div>
           </div>
           <div class="row">
             <div class="field"><label>Desconto %</label><input type="number" id="v-desc-pct" min="0" max="100" step="0.1" value="0" style="width:92px"></div>
@@ -749,7 +750,8 @@ body.show-folha-ft{overflow:hidden}
             <div class="field"><label>Data</label><input type="date" id="ft-data"></div>
             <div class="field" style="flex:2;min-width:170px"><label>Cliente</label><input id="ft-cliente" placeholder="nome do cliente"></div>
             <div class="field"><label>NIF</label><input id="ft-nif" style="width:130px" placeholder="opcional"></div>
-            <div class="field" style="flex:1;min-width:170px"><label>Vendedor</label><select id="ft-vendedor"></select></div>
+            <div class="field" style="flex:1;min-width:190px"><label>Vendedor <span class="mut-txt" style="font-weight:400">(automático)</span></label>
+              <input id="ft-vendedor" readonly style="width:100%;background:#f1f5f9;cursor:default" title="Definido automaticamente: na caixa o vendedor é sempre o utilizador em sessão"></div>
           </div>
           <div class="row">
             <div class="field"><label>Desconto %</label><input type="number" id="ft-desc-pct" min="0" max="100" step="0.1" value="0" style="width:92px"></div>
@@ -906,6 +908,14 @@ body.show-folha-ft{overflow:hidden}
         <div class="field">&nbsp;<button id="btn-cb-print">🖨 Imprimir</button></div>
       </div>
       <div id="cv-lanc-tab" style="margin-top:12px"></div>
+    </div>
+    <div class="panel">
+      <h3 style="margin-top:0">📋 Facturas emitidas no período <span class="mut-txt" style="text-transform:none;font-weight:400;font-size:12px">— extracto de leitura; a facturação faz-se na 🏪 Caixa</span></h3>
+      <div class="row" style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-bottom:8px">
+        <div class="field">&nbsp;<button id="btn-cb-fcsv">⬇ CSV facturas</button></div>
+        <div class="field"><span class="mut-txt" style="font-size:11.5px">Facturas, IVA, descontos e totais por cliente — sem acções de escrita.</span></div>
+      </div>
+      <div id="cv-faturas-tab"></div>
     </div>
   </div>
 </section>
@@ -1119,6 +1129,7 @@ body.show-folha-ft{overflow:hidden}
   <div class="perm-note"><b>Administrador do sistema:</b> acesso total — cria e elimina utilizadores, define papéis, associa cada utilizador a um colaborador, altera as definições da aplicação (nome, cores, nuvem), <b>cria, edita e apaga as monografias de funções</b> e pode <b>aprovar pedidos mesmo com colisão</b>.<br>
      <b>Gerente:</b> gere a equipa e o negócio — utilizadores, colaboradores, pedidos, faltas, saldos, <b>folha de salário</b>, relatórios, <b>Contabilidade</b>, <b>Orçamento</b> e <b>toda a Caixa e Vendas</b> (inclui anular vendas e facturas concluídas); não altera as definições da aplicação nem apaga dados. O <b>rendimento mensal</b> (📈 Produtividade) é exclusivo do administrador do sistema.<br>
      <b>Gestor de RH (secção RH):</b> gere o dia-a-dia das pessoas e férias — na <b>Secção RH</b> concentram-se <b>colaboradores, faltas, monografias de funções</b>, pedidos de férias, saldos, relatórios e feriados (os quatro primeiros são também separadores próprios, logo a seguir à Secção RH na barra); tem ainda <b>Contabilidade</b> e <b>Orçamento</b> (secções próprias do topo) e acesso à Caixa — mas <b>não</b> pode alterar utilizadores, <b>não vê Salários nem Produtividade</b> (cartões da mesma secção, reservados a gerente/administrador) e <b>não</b> pode criar/editar monografias (só o administrador).<br>
+     <b>Contabilista:</b> área financeira e de escrituração — <b>📒 Contabilidade</b> (lançamentos de receitas e despesas com conta PGCA, extracto das <b>facturas emitidas</b>, receitas de vendas, custos, IVA e resultado por mês), <b>💸 Orçamento</b>, <b>💰 Salários</b> (folha de salários completa e marcação de pagamentos), <b>📚 PGCA</b> (plano de contas) e as vistas de calendário, pedidos, saldos e faltas; <b>não acede à Caixa</b>, <b>não vê Produtividade</b>, <b>não gere utilizadores, colaboradores nem as definições da aplicação</b> e <b>não elimina vendas</b> (isso é do administrador do sistema ou do gerente).<br>
      <b>Funcionário de caixa:</b> só acede ao separador <b>Caixa e Vendas</b> (leitor de código de barras, vendas, produtos, estoque, facturação e histórico de vendas) e aos seus próprios dados de férias; <b>não acede às secções de gestão</b> — 📈 Produtividade, 💸 Orçamento e 📒 Contabilidade ficam no topo, reservadas — <b>não vê o rendimento mensal</b> (total de vendas do mês), <b>não pode anular vendas ou facturas já concluídas</b> — anular fica para o administrador do sistema ou o gerente — e <b>não pode ativar/desativar produtos</b> sem autorização de um gerente ou do administrador do sistema.<br>
      <b>Utilizador comum:</b> só vê os seus próprios dados, marca as suas férias e, se houver colisão no mesmo cargo/função/serviço/departamento, o pedido fica <b>pendente de aprovação</b>.</div>
   <div class="panel">
@@ -1131,6 +1142,7 @@ body.show-folha-ft{overflow:hidden}
           <option value="utilizador">Utilizador comum (só os seus dados)</option>
           <option value="caixa">Funcionário de caixa (só a Caixa e Vendas)</option>
           <option value="gestor">Gestor de RH (secção de RH: colaboradores, monografias, férias, faltas e relatórios)</option>
+          <option value="contabilista">Contabilista (contabilidade, orçamento, salários e PGCA)</option>
           <option value="gerente">Gerente (férias, utilizadores, salários e caixa)</option>
           <option value="admin">Administrador do sistema (acesso total)</option>
         </select></div>
@@ -1607,29 +1619,39 @@ function cifrar(txt){
   return h1.toString(36)+"-"+h2.toString(36);
 }
 /** Papéis: "admin" = administrador do sistema (total) · "gerente" = Gerente (equipa, utilizadores e caixa) ·
- *  "gestor" = Gestor de RH (secção RH) · "caixa" = funcionário de caixa (só a caixa) · "utilizador" = comum */
+ *  "gestor" = Gestor de RH (secção RH) · "contabilista" = Contabilista (contabilidade, orçamento, salários e PGCA) ·
+ *  "caixa" = funcionário de caixa (só a caixa) · "utilizador" = comum */
 function papelAtual(){ return sessao ? sessao.papel : null; }
 function ehAdmin(){ return !!(sessao && (sessao.papel==="admin" || sessao.papel==="gerente" || sessao.papel==="gestor")); }
 function ehGerente(){ return !!(sessao && (sessao.papel==="admin" || sessao.papel==="gerente")); }
 function ehAdminSistema(){ return !!(sessao && sessao.papel==="admin"); }
 function ehCaixa(){ return !!(sessao && (sessao.papel==="admin" || sessao.papel==="gerente" || sessao.papel==="gestor" || sessao.papel==="caixa")); }
 function soCaixa(){ return !!(sessao && sessao.papel==="caixa"); }
+function ehContabilista(){ return !!(sessao && sessao.papel==="contabilista"); }
 function nomePapel(p){
   return ({admin:"Administrador do sistema", gerente:"Gerente", gestor:"Gestor de RH",
-           caixa:"Funcionário de caixa", utilizador:"Utilizador comum"})[p] || "Utilizador";
+           contabilista:"Contabilista", caixa:"Funcionário de caixa", utilizador:"Utilizador comum"})[p] || "Utilizador";
 }
 const PAPEIS = [["utilizador","Utilizador comum (só os seus dados)"],
                 ["caixa","Funcionário de caixa (só a Caixa e Vendas)"],
                 ["gestor","Gestor de RH (secção de RH — férias, faltas, colaboradores e monografias)"],
+                ["contabilista","Contabilista (contabilidade, orçamento, salários e PGCA)"],
                 ["gerente","Gerente (férias, utilizadores, salários e caixa)"],
                 ["admin","Administrador do sistema (acesso total)"]];
-/** Pode aceder a uma vista? data-role vazio = todos; "caixa" = quem mexe na caixa; "gestor" = Gestor de RH (+gerente/admin); "gerente" = gerente+admin; "admin" = só o admin do sistema */
+/** Pode aceder a uma vista? data-role vazio = todos; aceita lista separada por vírgulas (ex.: "gestor,contabilista").
+    "caixa" = quem mexe na caixa; "gestor" = Gestor de RH (+gerente/admin); "gerente" = gerente+admin;
+    "contabilista" = só o Contabilista; "admin" = só o admin do sistema */
 function podeAceder(role){
   if(!role) return true;
-  if(role==="admin") return ehAdminSistema();
-  if(role==="gerente") return ehGerente();
-  if(role==="gestor") return ehAdmin();
-  if(role==="caixa") return ehCaixa();
+  return String(role).split(",").some(r=>papelPode(r.trim()));
+}
+function papelPode(r){
+  if(!r) return true;
+  if(r==="admin") return ehAdminSistema();
+  if(r==="gerente") return ehGerente();
+  if(r==="gestor") return ehAdmin();
+  if(r==="caixa") return ehCaixa();
+  if(r==="contabilista") return ehContabilista();
   return true;
 }
 function meuColabId(){ return sessao && sessao.colabId ? sessao.colabId : null; }
@@ -1720,7 +1742,7 @@ function entrar(u){
   guardarSessao();
   document.getElementById("login-wrap").classList.add("off");
   aplicarPermissoes();
-  irPara(ehAdmin() ? "painel" : "pedidos");
+  irPara(ehAdmin() ? "painel" : (ehContabilista() ? "contabilidade" : "pedidos"));
   renderAll();
   analisePedido();
   rearmarInatividade();
@@ -1739,7 +1761,7 @@ function sair(msg){
 function irPara(v){
   /* só é possível abrir vistas a que o papel tem acesso */
   const btn = document.querySelector('nav.tabs button[data-v="'+v+'"]');
-  if(btn && !podeAceder(btn.dataset.role)) v = ehAdmin() ? "painel" : "pedidos";
+  if(btn && !podeAceder(btn.dataset.role)) v = ehAdmin() ? "painel" : (ehContabilista() ? "contabilidade" : "pedidos");
   document.querySelectorAll("nav.tabs button").forEach(x=>x.classList.toggle("on", x.dataset.v===v));
   document.querySelectorAll("section.view").forEach(s=>s.classList.toggle("on", s.id==="v-"+v));
   window.scrollTo({top:0});
@@ -1793,7 +1815,7 @@ function aplicarPermissoes(){
     if(sel && meuColabId()) sel.value = meuColabId();
   }
   const ativa = document.querySelector("nav.tabs button.on");
-  if(!ativa || ativa.style.display==="none") irPara(admin?"painel":"pedidos");
+  if(!ativa || ativa.style.display==="none") irPara(admin?"painel":(ehContabilista()?"contabilidade":"pedidos"));
 }
 
 /* ================== CÁLCULOS ================== */
@@ -2613,6 +2635,7 @@ function badgePagSal(estado){
 function visiveisSalario(){
   const lista = ativos();
   if(ehAdminSistema()) return lista;
+  if(ehContabilista()) return lista;      /* o contabilista lê a folha de salários inteira (contabilidade e pagamentos) */
   if(!sessao || sessao.papel!=="gerente") return [];
   const idsAdmin = new Set(db.utilizadores.filter(u=>u.papel==="admin" && u.colabId).map(u=>u.colabId));
   const meu = sessao.colabId ? db.colaboradores.find(c=>c.id===sessao.colabId) : null;
@@ -2628,7 +2651,7 @@ function avisoSalarioRestrito(){
   return "🔒 Restrição de visualização: só são apresentados os salários <b>inferiores</b> ao seu ("+num(Number(meu.salario)||0)+" "+esc(moeda())+"). O salário do <b>administrador do sistema</b> nunca é apresentado.";
 }
 function renderSalario(){
-  if(!ehGerente()){ document.getElementById("tab-salario").innerHTML=""; return; }
+  if(!ehGerente() && !ehContabilista()){ document.getElementById("tab-salario").innerHTML=""; return; }  /* folha de salário: gerente, admin e contabilista */
   const selMes = document.getElementById("sal-mes");
   const selAno = document.getElementById("sal-ano");
   const selCol = document.getElementById("sal-colab");
@@ -2800,7 +2823,7 @@ document.getElementById("sal-ano").addEventListener("change",e=>{ salAno = +e.ta
 document.getElementById("sal-colab").addEventListener("change",e=>{ salColab = e.target.value; renderSalario(); });
 document.getElementById("sal-estado").addEventListener("change",e=>{ salEstadoFiltro = e.target.value; renderSalario(); });
 document.getElementById("btn-sal-pagtodos").addEventListener("click",()=>{
-  if(!ehGerente()) return;
+  if(!ehGerente() && !ehContabilista()) return;   /* marcar pagamentos: gerente, admin ou contabilista */
   const {fim} = periodoSalario();
   const lista = visiveisSalario().filter(c=>!salColab || c.id===salColab)
     .filter(c=>!salEstadoFiltro || estadoPagSal(c.id, salAno, salMes, fim)===salEstadoFiltro);
@@ -2975,11 +2998,34 @@ function badgeEstoque(p){
   if(min>0 && q<=min) return '<span class="badge b-pend">Baixo</span>';
   return '<span class="badge b-aprov">OK</span>';
 }
-function vendedorHTML(id){
-  if(!id) return '<span class="mut-txt">—</span>';
-  const c = db.colaboradores.find(x=>x.id===id);
-  return c ? esc(c.nome) : '<span class="mut-txt">—</span>';
+function vendedorHTML(v){
+  const id = (v && typeof v==="object") ? v.colabId : v;
+  const por = (v && typeof v==="object") ? v.por : "";
+  if(id){
+    const c = (db.colaboradores||[]).find(x=>x.id===id);
+    if(c) return esc(c.nome);
+  }
+  return por ? esc(por) : '<span class="mut-txt">—</span>';
 }
+/** Na caixa o vendedor é SEMPRE o utilizador em sessão: o colaborador a ele associado
+    (ou o colaborador com o mesmo nome) e, falhando, o próprio utilizador. */
+function vendedorActual(){
+  const id = meuColabId();
+  let c = id ? (db.colaboradores||[]).find(x=>x.id===id) : null;
+  if(!c && sessao){
+    const n = norm(sessao.username||"");
+    if(n) c = (db.colaboradores||[]).find(x=>norm(x.nome||"")===n);
+  }
+  return { colabId: c ? c.id : null, nome: c ? (c.nome||"") : (sessao ? (sessao.username||"") : "") };
+}
+/** Nome de quem fez a venda: o colaborador vendedor, ou o utilizador que a registou */
+function nomeVendedor(v){
+  if(!v) return null;
+  if(v.colabId){ const n = nomeFuncionario(v.colabId); if(n) return n; }
+  return v.por || null;
+}
+/** Chave de agrupamento de vendedor (colaborador, ou utilizador) */
+function chaveVendedor(v){ return (v && v.colabId) || (v && v.por ? "u:"+v.por : ""); }
 function horaAgora(){
   const d = new Date();
   return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
@@ -3116,11 +3162,22 @@ function renderCaixa(){
 }
 
 /* ---------- VENDAS ---------- */
+/** Botões de acção de uma linha de venda: Anular (gerente/admin) e Eliminar (só admin do sistema) */
+function acoesVenda(v){
+  const h = [];
+  if(v.estado!=="anulada"){
+    if(ehGerente()) h.push(`<button class="sm danger" data-anular="${v.id}">Anular</button>`);
+    else h.push(`<span class="mut-txt" style="font-size:11px" title="Apenas o administrador ou o gerente podem anular vendas concluídas">sem permissão</span>`);
+  }
+  if(ehAdminSistema())
+    h.push(`<button class="sm danger" data-eliminar="${v.id}" title="Eliminar esta venda do sistema definitivamente">🗑 Eliminar</button>`);
+  return h.join(" ");
+}
 function renderCvVendas(){
   const selP = document.getElementById("v-produto");
-  const selV = document.getElementById("v-vendedor");
+  const inpV = document.getElementById("v-vendedor");
   if(selP) popularSelect(selP, opcoesProdutos(), selP.value);
-  if(selV) popularSelect(selV, opcoesVendedores(), selV.value);
+  if(inpV) inpV.value = vendedorActual().nome;   /* vendedor automático = utilizador em sessão */
   pintarTrocoBox();
   pintarParcelasBox();
   pintarDescontoHint();
@@ -3171,12 +3228,10 @@ function renderCvVendas(){
       <td>${esc(pagamentoNome(v.pagamento))}${v.parcelas>0?`<div class="mut-txt" style="font-size:10.5px">${v.parcelas}× ${num(v.valorParcela||0)}</div>`:""}${v.autorizadoPor?`<div class="warn-txt" style="font-size:10.5px">✔ aut. ${esc(v.autorizadoPor)}</div>`:""}</td>
       <td class="num">${Number(v.recebido)?num(Number(v.recebido)):'<span class="mut-txt">—</span>'}</td>
       <td class="num">${Number(v.troco)>0?'<b class="ok-txt">'+num(Number(v.troco))+'</b>':'<span class="mut-txt">—</span>'}</td>
-      <td>${vendedorHTML(v.colabId)}</td>
+      <td>${vendedorHTML(v)}</td>
       <td>${v.fatura?esc(v.fatura):'<span class="mut-txt">—</span>'}</td>
       <td>${st}</td>
-      <td>${v.estado==="anulada" ? "" : (ehGerente()
-        ? `<button class="sm danger" data-anular="${v.id}">Anular</button>`
-        : `<span class="mut-txt" style="font-size:11px" title="Apenas o administrador ou o gerente podem anular vendas concluídas">sem permissão</span>`)}</td>
+      <td style="white-space:nowrap">${acoesVenda(v)}</td>
     </tr>`;
   }).join("");
   const descTot = round2(lista.filter(v=>v.estado!=="anulada").reduce((s,v)=>s+(Number(v.desconto)||0),0));
@@ -3188,6 +3243,7 @@ function renderCvVendas(){
     <td class="num">${num(tot)}</td><td colspan="3">Descontos: ${num(descTot)}</td>
     <td class="num">${trocoTot?num(trocoTot):"—"}</td><td colspan="4">${lista.length} registo(s)</td></tr></table>`;
   t.querySelectorAll("[data-anular]").forEach(b=>b.addEventListener("click",()=>anularVenda(b.dataset.anular)));
+  t.querySelectorAll("[data-eliminar]").forEach(b=>b.addEventListener("click",()=>eliminarVenda(b.dataset.eliminar)));
 }
 
 function renderCarrinho(){
@@ -3300,7 +3356,7 @@ document.getElementById("btn-v-desc-limpar").addEventListener("click",()=>{
 function registarCarrinho(fatura, auth){
   const cliente = val("v-cliente");
   const pagamento = val("v-pagamento") || "numerario";
-  const colabId = val("v-vendedor") || null;
+  const colabId = vendedorActual().colabId;      /* vendedor = sempre o utilizador em sessão */
   const data = HOJE, hora = horaAgora();
   const T = fatura ? null : totaisCarrinho();
   const bruto = round2(carrinho.reduce((s,l)=>s+l.qtd*l.preco,0));
@@ -3436,8 +3492,9 @@ function dadosHistorico(){
   const mapa = new Map();
   lista.forEach(v=>{
     const dia = v.data || "—";
-    const key = dia+"|"+(v.colabId||"");
-    if(!mapa.has(key)) mapa.set(key, {dia, colabId:(v.colabId||""), n:0, total:0});
+    const chave = chaveVendedor(v);
+    const key = dia+"|"+chave;
+    if(!mapa.has(key)) mapa.set(key, {dia, chave, nome:nomeVendedor(v), n:0, total:0});
     const g = mapa.get(key);
     g.n++; g.total = round2(g.total + (Number(v.total)||0));
   });
@@ -3455,7 +3512,7 @@ function renderCvHistorico(){
   const M = moedaC();
   const total = round2(grupos.reduce((s,g)=>s+g.total,0));
   const dias = new Set(grupos.map(g=>g.dia)).size;
-  const funcs = new Set(grupos.map(g=>g.colabId)).size;
+  const funcs = new Set(grupos.map(g=>g.chave)).size;
   document.getElementById("hs-cards").innerHTML = `
     <div class="card blue"><div class="lbl">Total do período</div><div class="val">${num(total)}</div><div class="note">${esc(M)}${(de||ate)?" · "+(de?fmt(de):"início")+" a "+(ate?fmt(ate):"hoje"):" · todas as datas"}${vend?" · 1 funcionário":""}</div></div>
     <div class="card green"><div class="lbl">Vendas</div><div class="val">${lista.length}</div><div class="note">registos válidos (sem anuladas)</div></div>
@@ -3475,7 +3532,7 @@ function renderCvHistorico(){
   grupos.forEach(g=>{
     if(diaAtual!==null && g.dia!==diaAtual) fecharDia();
     if(g.dia!==diaAtual){ diaAtual = g.dia; subDia = 0; nDia = 0; }
-    const nome = nomeFuncionario(g.colabId);
+    const nome = g.nome;
     resumo += `<tr>
       <td>${fmt(g.dia)}</td>
       <td>${nome?esc(nome):'<span class="mut-txt">sem funcionário</span>'}</td>
@@ -3485,26 +3542,30 @@ function renderCvHistorico(){
     subDia = round2(subDia + g.total); nDia += g.n;
   });
   fecharDia();
-  const tabelaResumo = `<h4 style="margin:16px 0 6px">Por dia e funcionário</h4>
-    <table><tr><th>Dia</th><th>Funcionário</th><th class="num">Vendas</th><th class="num">Total</th></tr>${resumo}
+  const tabelaResumo = `<h4 style="margin:16px 0 6px">Por dia e vendedor</h4>
+    <table><tr><th>Dia</th><th>Vendedor</th><th class="num">Vendas</th><th class="num">Total</th></tr>${resumo}
     <tr style="background:#e2e8f0;font-weight:700"><td colspan="2">TOTAL DO PERÍODO</td>
       <td class="num">${lista.length}</td><td class="num">${num(total)}</td></tr></table>`;
   /* --- tabela 2: detalhe de cada venda (total da venda) --- */
   const LIMITE = 200;
   const mostra = detalhe.slice(0, LIMITE);
-  const detalheLinhas = mostra.map(v=>`<tr>
+  const detalheLinhas = mostra.map(v=>{
+    const nv = nomeVendedor(v);
+    return `<tr>
       <td>${fmt(v.data)}<div class="mut-txt" style="font-size:11px">${esc(v.hora||"")}</div></td>
-      <td>${v.colabId?(nomeFuncionario(v.colabId)?esc(nomeFuncionario(v.colabId)):'<span class="mut-txt">—</span>'):'<span class="mut-txt">sem funcionário</span>'}</td>
+      <td>${nv?esc(nv):'<span class="mut-txt">sem funcionário</span>'}</td>
       <td>${esc(v.produto||"—")}</td>
       <td class="num">${num(Number(v.qtd)||0)}</td>
       <td class="num"><b>${num(Number(v.total)||0)}</b></td>
       <td>${v.fatura?esc(v.fatura):'<span class="mut-txt">—</span>'}</td>
-    </tr>`).join("");
-  const tabelaDetalhe = `<h4 style="margin:18px 0 6px">Detalhe das vendas${detalhe.length>LIMITE?` <span class="mut-txt" style="font-weight:400;font-size:12px">(últimos ${LIMITE} de ${detalhe.length})</span>`:""}</h4>
-    <table><tr><th>Dia</th><th>Funcionário</th><th>Produto</th><th class="num">Qtd</th><th class="num">Total da venda</th><th>Factura</th></tr>${detalheLinhas}
+      <td>${ehAdminSistema()?`<button class="sm danger" data-eliminar="${v.id}" title="Eliminar esta venda do sistema definitivamente">🗑</button>`:""}</td>
+    </tr>`;}).join("");
+  const tabelaDetalhe = `<h4 style="margin:18px 0 6px">Detalhe das vendas${detalhe.length>LIMITE?` <span class="mut-txt" style="font-weight:400;font-size:12px">(últimos ${LIMITE} de ${detalhe.length})</span>`:""}${ehAdminSistema()?` <span class="mut-txt" style="font-weight:400;font-size:12px">· 🗑 elimina a venda do sistema</span>`:""}</h4>
+    <table><tr><th>Dia</th><th>Vendedor</th><th>Produto</th><th class="num">Qtd</th><th class="num">Total da venda</th><th>Factura</th><th></th></tr>${detalheLinhas}
     <tr style="background:#e2e8f0;font-weight:700"><td colspan="4">TOTAL (${mostra.length} venda(s))</td>
-      <td class="num">${num(round2(mostra.reduce((s,v)=>s+(Number(v.total)||0),0)))}</td><td></td></tr></table>`;
+      <td class="num">${num(round2(mostra.reduce((s,v)=>s+(Number(v.total)||0),0)))}</td><td></td><td></td></tr></table>`;
   t.innerHTML = tabelaResumo + tabelaDetalhe;
+  t.querySelectorAll("[data-eliminar]").forEach(b=>b.addEventListener("click",()=>eliminarVenda(b.dataset.eliminar)));
 }
 ["hs-de","hs-ate"].forEach(id=>document.getElementById(id).addEventListener("change",()=>renderCvHistorico()));
 document.getElementById("hs-vend").addEventListener("change",()=>renderCvHistorico());
@@ -3521,22 +3582,22 @@ document.getElementById("btn-hs-tudo").addEventListener("click",()=>{
 document.getElementById("btn-hs-print").addEventListener("click",()=>window.print());
 document.getElementById("btn-hs-csv").addEventListener("click",()=>{
   const {de, ate, vend, lista, grupos, detalhe} = dadosHistorico();
-  const rows = [["Histórico de vendas — por dia, funcionário e total"],
+  const rows = [["Histórico de vendas — por dia, vendedor e total"],
     ["De", de||"início"], ["Até", ate||"hoje"],
-    ["Funcionário", vend ? (nomeFuncionario(vend)||"todos") : "todos"], [],
-    ["RESUMO POR DIA E FUNCIONÁRIO"], ["Dia","Funcionário","Vendas","Total"]];
+    ["Vendedor", vend ? (nomeFuncionario(vend)||"todos") : "todos"], [],
+    ["RESUMO POR DIA E VENDEDOR"], ["Dia","Vendedor","Vendas","Total"]];
   let diaAtual = null, subDia = 0, nDia = 0;
   const fechar = ()=> rows.push(["Subtotal "+fmt(diaAtual), "", nDia, round2(subDia)]);
   grupos.forEach(g=>{
     if(diaAtual!==null && g.dia!==diaAtual) fechar();
     if(g.dia!==diaAtual){ diaAtual = g.dia; subDia = 0; nDia = 0; }
-    rows.push([fmt(g.dia), nomeFuncionario(g.colabId)||"sem funcionário", g.n, g.total]);
+    rows.push([fmt(g.dia), g.nome||"sem vendedor", g.n, g.total]);
     subDia = round2(subDia+g.total); nDia += g.n;
   });
   if(diaAtual!==null) fechar();
   rows.push(["TOTAL DO PERÍODO","", lista.length, round2(grupos.reduce((s,g)=>s+g.total,0))],[]);
-  rows.push(["DETALHE DAS VENDAS"],["Dia","Hora","Funcionário","Produto","Qtd","Total","Factura"]);
-  detalhe.forEach(v=> rows.push([fmt(v.data), v.hora||"", nomeFuncionario(v.colabId)||"sem funcionário",
+  rows.push(["DETALHE DAS VENDAS"],["Dia","Hora","Vendedor","Produto","Qtd","Total","Factura"]);
+  detalhe.forEach(v=> rows.push([fmt(v.data), v.hora||"", nomeVendedor(v)||"sem vendedor",
     v.produto||"", Number(v.qtd)||0, Number(v.total)||0, v.fatura||""]));
   baixar("historico-vendas-"+HOJE+".csv", csv(rows));
 });
@@ -3554,6 +3615,53 @@ function anularVenda(id){
     if(ligadas.length && ligadas.every(x=>x.estado==="anulada")){
       const f = db.faturas.find(x=>x.id===v.faturaId);
       if(f) f.estado = "anulada";
+    }
+  }
+  save(); renderCaixa();
+}
+
+/** Eliminação DEFINITIVA de uma venda — só o administrador do sistema.
+    Diferente de "anular": o registo sai do sistema para sempre (histórico,
+    produtividade, contabilidade e relatórios deixam de o contar). */
+function eliminarVenda(id){
+  if(!ehAdminSistema()) return;
+  const v = (db.vendas||[]).find(x=>x.id===id);
+  if(!v) return;
+  let txt = "ELIMINAR definitivamente a venda de "+(v.produto||"—")+" ("+num(Number(v.qtd)||0)+") de "+fmt(v.data)+"?";
+  if(v.fatura) txt += "\n\nPertence à factura "+v.fatura+": a linha é também removida da factura e, se ela ficar sem artigos, a factura é eliminada.";
+  if(v.estado!=="anulada" && v.produtoId) txt += "\nO estoque do produto é reposto.";
+  txt += "\n\nO registo deixa de existir no sistema.\nEsta acção NÃO pode ser desfeita.";
+  if(!confirm(txt)) return;
+  if(!confirm("Confirmar a eliminação permanente?\n\nOK elimina a venda para sempre; Cancelar mantém o registo.")) return;
+
+  if(v.estado!=="anulada" && v.produtoId)
+    movEstoque(v.produtoId,"entrada",v.qtd,"Eliminação de venda "+fmt(v.data));
+
+  db.vendas = (db.vendas||[]).filter(x=>x.id!==id);
+
+  /* factura associada: sai a linha correspondente e recalculam-se os totais */
+  if(v.faturaId){
+    const f = (db.faturas||[]).find(x=>x.id===v.faturaId);
+    if(f && Array.isArray(f.itens)){
+      const itens = f.itens.slice();
+      const idx = itens.findIndex(l=> l.produtoId===v.produtoId &&
+        round2(Number(l.qtd)||0)===round2(Number(v.qtd)||0) &&
+        round2(Number(l.preco)||0)===round2(Number(v.preco)||0));
+      if(idx>=0) itens.splice(idx,1);
+      const restamVendas = (db.vendas||[]).some(x=>x.faturaId===f.id);
+      if(!itens.length && !restamVendas){
+        db.faturas = db.faturas.filter(x=>x.id!==f.id);
+      }else{
+        const bruto = round2(itens.reduce((s,l)=>s+(Number(l.qtd)||0)*(Number(l.preco)||0),0));
+        const pct = Number(f.ivaPct) || (Number(f.subtotal)>0 ? (Number(f.iva)||0)/(Number(f.subtotal))*100 : 0);
+        const escala = Number(f.bruto)>0 ? bruto/Number(f.bruto) : 1;
+        const desc = round2(Math.min(bruto, (Number(f.desconto)||0)*escala));
+        const sub = round2(bruto-desc);
+        const iva = round2(sub*pct/100);
+        f.itens = itens; f.bruto = bruto; f.desconto = desc; f.subtotal = sub;
+        f.iva = iva; f.total = round2(sub+iva);
+        if(Number(f.parcelas)>0) f.valorParcela = round2(f.total/Number(f.parcelas));
+      }
     }
   }
   save(); renderCaixa();
@@ -3957,9 +4065,9 @@ function novoNumeroFatura(){
 }
 function renderCvFacturas(){
   const selP = document.getElementById("ft-produto");
-  const selV = document.getElementById("ft-vendedor");
+  const inpV = document.getElementById("ft-vendedor");
   if(selP) popularSelect(selP, opcoesProdutos(), selP.value);
-  if(selV) popularSelect(selV, opcoesVendedores(), selV.value);
+  if(inpV) inpV.value = vendedorActual().nome;   /* vendedor automático = utilizador em sessão */
   const numEl = document.getElementById("ft-num");
   if(numEl && !numEl.value) numEl.value = novoNumeroFatura();
   const dataEl = document.getElementById("ft-data");
@@ -4119,7 +4227,7 @@ function emitirFatura(pagamento, auth){
   const cliente = val("ft-cliente") || "Consumidor final";
   const nif = val("ft-nif");
   const data = val("ft-data") || HOJE;
-  const colabId = val("ft-vendedor") || null;
+  const colabId = vendedorActual().colabId;      /* vendedor = sempre o utilizador em sessão */
   const pct = Math.max(0, Math.min(100, Number(val("ft-desc-pct"))||0));
   const vlr = Math.max(0, Number(val("ft-desc"))||0);
   const bruto = round2(ftItens.reduce((s,l)=>s+l.qtd*l.preco,0));
@@ -4238,8 +4346,8 @@ function renderCvProdutividade(){
 
   const grupos = new Map();
   vs.forEach(v=>{
-    const k = v.colabId || "";
-    if(!grupos.has(k)) grupos.set(k,{id:k, n:0, un:0, rec:0, cus:0});
+    const k = chaveVendedor(v);
+    if(!grupos.has(k)) grupos.set(k,{id:k, nome:nomeVendedor(v), n:0, un:0, rec:0, cus:0});
     const g = grupos.get(k);
     g.n++; g.un += Number(v.qtd)||0; g.rec += Number(v.total)||0;
     g.cus += (Number(v.qtd)||0)*(Number(v.custo)||0);
@@ -4248,7 +4356,7 @@ function renderCvProdutividade(){
   const t = document.getElementById("cv-prod-tab");
   if(!arr.length){ t.innerHTML = `<p class="mut-txt">Sem vendas em ${pdMes?MESES[pdMes-1]:"o ano"} de ${pdAno}.</p>`; return; }
   const rows = arr.map((g,i)=>{
-    const nome = g.id ? (db.colaboradores.find(c=>c.id===g.id)||{}).nome : null;
+    const nome = g.nome;
     const lucro = round2(g.rec-g.cus);
     const part = receita>0 ? round2(g.rec/receita*100) : 0;
     return `<tr>
@@ -4279,14 +4387,14 @@ document.getElementById("btn-pd-csv").addEventListener("click",()=>{
     ["Vendedor","Vendas","Unidades","Receita","Custo","Lucro","Participação %"]];
   const grupos = new Map();
   vs.forEach(v=>{
-    const k = v.colabId||"";
-    if(!grupos.has(k)) grupos.set(k,{id:k,n:0,un:0,rec:0,cus:0});
+    const k = chaveVendedor(v);
+    if(!grupos.has(k)) grupos.set(k,{id:k,nome:nomeVendedor(v),n:0,un:0,rec:0,cus:0});
     const g=grupos.get(k); g.n++; g.un+=Number(v.qtd)||0; g.rec+=Number(v.total)||0;
     g.cus+=(Number(v.qtd)||0)*(Number(v.custo)||0);
   });
   const tot = round2(vs.reduce((s,v)=>s+(Number(v.total)||0),0));
   [...grupos.values()].sort((a,b)=>b.rec-a.rec).forEach(g=>{
-    const nome = g.id ? ((db.colaboradores.find(c=>c.id===g.id)||{}).nome||"") : "sem vendedor";
+    const nome = g.nome || "sem vendedor";
     rows.push([nome,g.n,round2(g.un),round2(g.rec),round2(g.cus),round2(g.rec-g.cus), tot>0?round2(g.rec/tot*100):0]);
   });
   baixar("produtividade-"+de+"_"+ate+".csv", csv(rows));
@@ -4298,7 +4406,7 @@ function lancNoPeriodo(de,ate){
     .filter(l=>(!de || l.data>=de) && (!ate || l.data<=ate));
 }
 function renderCvContabilidade(){
-  if(!ehAdmin()) return;                 /* secção de gestão: gestor, gerente e administrador (igual ao data-role) */
+  if(!ehAdmin() && !ehContabilista()) return;   /* secção de gestão: gestor, gerente, administrador e contabilista (igual ao data-role) */
   if(!cbDe){
     cbDe = HOJE.slice(0,7)+"-01";
     cbAte = HOJE;
@@ -4370,10 +4478,62 @@ function renderCvContabilidade(){
       save(); renderCaixa();
     }));
   }
+
+  /* extracto de facturas emitidas no período (leitura — para o contabilista escriturar) */
+  const ftBox = document.getElementById("cv-faturas-tab");
+  if(ftBox){
+    const fts = faturasNoPeriodo(de,ate);
+    if(!fts.length){
+      ftBox.innerHTML = `<p class="mut-txt" style="margin:0">Sem facturas entre ${fmt(de)} e ${fmt(ate)}.</p>`;
+    }else{
+      const linhas = fts.map(f=>{
+        const st = f.estado==="anulada" ? '<span class="badge b-canc">Anulada</span>' : '<span class="badge b-aprov">OK</span>';
+        return `<tr><td>${esc(f.numero||"—")}</td><td>${fmt(f.data)}</td>
+          <td>${esc(f.cliente||"Consumidor final")}</td><td>${esc(f.nif||"—")}</td>
+          <td class="num">${(f.itens||[]).length}</td>
+          <td>${esc(pagamentoNome(f.pagamento))}${Number(f.parcelas)>0?`<div class="mut-txt" style="font-size:10.5px">${f.parcelas}× ${num(Number(f.valorParcela)||0)}</div>`:""}</td>
+          <td class="num">${num(Number(f.subtotal)||0)}</td>
+          <td class="num">${Number(f.desconto)?'<span class="err-txt">−'+num(Number(f.desconto))+'</span>':'<span class="mut-txt">—</span>'}</td>
+          <td class="num">${num(Number(f.iva)||0)}</td>
+          <td class="num"><b>${num(Number(f.total)||0)}</b></td>
+          <td>${st}</td></tr>`;
+      }).join("");
+      const totF = round2(fts.filter(f=>f.estado!=="anulada").reduce((s,f)=>s+(Number(f.total)||0),0));
+      const ivaF = round2(fts.filter(f=>f.estado!=="anulada").reduce((s,f)=>s+(Number(f.iva)||0),0));
+      ftBox.innerHTML = `<table><tr><th>Número</th><th>Data</th><th>Cliente</th><th>NIF</th>
+        <th class="num">Itens</th><th>Pagamento</th><th class="num">Subtotal</th>
+        <th class="num">Desconto</th><th class="num">IVA</th><th class="num">Total</th><th>Estado</th></tr>${linhas}
+        <tr style="background:#f8fafc;font-weight:700"><td colspan="6">TOTAL (${fts.length} factura(s), sem anuladas) · IVA ${num(ivaF)}</td>
+        <td class="num">${num(round2(fts.filter(f=>f.estado!=="anulada").reduce((s,f)=>s+(Number(f.subtotal)||0),0)))}</td>
+        <td class="num">${num(round2(fts.filter(f=>f.estado!=="anulada").reduce((s,f)=>s+(Number(f.desconto)||0),0)))}</td>
+        <td class="num">${num(ivaF)}</td><td class="num">${num(totF)}</td><td></td></tr></table>`;
+    }
+  }
 }
+/** Facturas emitidas entre duas datas (inclui anuladas, sinalizadas) */
+function faturasNoPeriodo(de,ate){
+  return (Array.isArray(db.faturas)?db.faturas:[])
+    .filter(f=>(!de || f.data>=de) && (!ate || f.data<=ate))
+    .sort((a,b)=> a.data<b.data?1 : a.data>b.data?-1 : 0);
+}
+document.getElementById("btn-cb-fcsv").addEventListener("click",()=>{
+  const deEl = document.getElementById("cb-de"), ateEl = document.getElementById("cb-ate");
+  const de = (deEl && deEl.value) || "", ate = (ateEl && ateEl.value) || "";
+  const fts = faturasNoPeriodo(de,ate);
+  const rows = [["Facturas emitidas (extracto contabilístico)"],
+    ["De", de||"início"], ["Até", ate||"hoje"], [],
+    ["Número","Data","Cliente","NIF","Itens","Subtotal","Desconto","IVA","Total","Pagamento","Prestações","Estado"]];
+  fts.forEach(f=>rows.push([f.numero, fmt(f.data), f.cliente||"", f.nif||"", (f.itens||[]).length,
+    Number(f.subtotal)||0, Number(f.desconto)||0, Number(f.iva)||0, Number(f.total)||0,
+    pagamentoNome(f.pagamento), Number(f.parcelas)||0, f.estado||""]));
+  rows.push([]);
+  rows.push(["TOTAL (sem anuladas)","","","","","","","",
+    round2(fts.filter(f=>f.estado!=="anulada").reduce((s,f)=>s+(Number(f.total)||0),0))]);
+  baixar("facturas-"+(de||"inicio")+"_"+(ate||"hoje")+".csv", csv(rows));
+});
 document.getElementById("form-lanc").addEventListener("submit",e=>{
   e.preventDefault();
-  if(!ehCaixa()) return;
+  if(!ehCaixa() && !ehContabilista()) return;   /* lançar na contabilidade: gestão, caixa ou contabilista */
   const valor = Math.max(0, Number(val("lc-valor"))||0);
   if(valor<=0) return alert("Indique o valor do lançamento.");
   db.lancamentos.push({
@@ -5345,7 +5505,7 @@ function orcNoPeriodo(de,ate,tipo){
     .sort((a,b)=> a.data<b.data?1:a.data>b.data?-1:0);
 }
 function renderCvOrcamento(){
-  if(!ehAdmin()) return;
+  if(!ehAdmin() && !ehContabilista()) return;   /* orçamento: gestão e contabilista (igual ao data-role) */
   if(!orcDe){ orcDe = HOJE.slice(0,7)+"-01"; orcAte = HOJE; }
   const deEl = document.getElementById("or-de"), ateEl = document.getElementById("or-ate");
   if(deEl && !deEl.value) deEl.value = orcDe;
@@ -5418,7 +5578,7 @@ function renderCvOrcamento(){
       if(inp) inp.click();
     }));
     t.querySelectorAll("[data-odel]").forEach(b=>b.addEventListener("click",()=>{
-      if(!ehAdmin()) return;
+      if(!ehAdmin() && !ehContabilista()) return;   /* gestão ou contabilista */
       if(!confirm("Eliminar este movimento de caixa?")) return;
       db.orcamento = db.orcamento.filter(o=>o.id!==b.dataset.odel);
       save(); renderCaixa();
@@ -5427,7 +5587,7 @@ function renderCvOrcamento(){
 }
 document.getElementById("form-orc").addEventListener("submit",e=>{
   e.preventDefault();
-  if(!ehAdmin()) return;
+  if(!ehAdmin() && !ehContabilista()) return;   /* lançar movimentos: gestão ou contabilista */
   const motivo = (val("or-motivo")||"").trim();
   if(!motivo) return alert("Indique o motivo do movimento.");
   const valor = Math.max(0, Number(val("or-valor"))||0);
@@ -5942,13 +6102,14 @@ function renderUtilizadores(){
     if(atual && db.colaboradores.some(c=>c.id===atual)) sel.value=atual;
   }
   if(!db.utilizadores.length){ t.innerHTML = `<p class="mut-txt">Sem utilizadores registados.</p>`; return; }
-  const papeis = [["utilizador","Utilizador comum"],["caixa","Funcionário de caixa"],["gestor","Gestor de RH"],["gerente","Gerente"],["admin","Administrador do sistema"]];
+  const papeis = [["utilizador","Utilizador comum"],["caixa","Funcionário de caixa"],["gestor","Gestor de RH"],["contabilista","Contabilista"],["gerente","Gerente"],["admin","Administrador do sistema"]];
   const rows = db.utilizadores.map(u=>{
     const c = u.colabId ? db.colaboradores.find(x=>x.id===u.colabId) : null;
     const sou = sessao && u.id===sessao.id;
     const badge = u.papel==="admin" ? '<span class="badge b-aprov">Admin. do sistema</span>'
       : u.papel==="gerente" ? '<span class="badge b-aprov">Gerente</span>'
       : u.papel==="gestor" ? '<span class="badge b-pend">Gestor de RH</span>'
+      : u.papel==="contabilista" ? '<span class="badge b-info">Contabilista</span>'
       : u.papel==="caixa" ? '<span class="badge b-info">Func. de caixa</span>'
       : '<span class="badge b-mut">Utilizador</span>';
     const selPapel = sou
@@ -6756,7 +6917,7 @@ function abrirFolhaFatura(f){
 
   if(f){
     numero = f.numero; data = f.data; cliente = f.cliente||"Consumidor final"; nif = f.nif||"";
-    vendedor = nomeColabDe(f.colabId); pagamento = f.pagamento||"numerario";
+    vendedor = nomeColabDe(f.colabId) || f.por || ""; pagamento = f.pagamento||"numerario";
     parcelas = Number(f.parcelas)||0; valorParcela = Number(f.valorParcela)||0;
     bruto = Number(f.bruto)||0; desc = Number(f.desconto)||0; sub = Number(f.subtotal)||0;
     iv = Number(f.iva)||0; pctIva = (f.ivaPct!==undefined && f.ivaPct!==null) ? Number(f.ivaPct) : ivaPct();
@@ -6768,7 +6929,7 @@ function abrirFolhaFatura(f){
     data = val("ft-data") || HOJE;
     cliente = (val("ft-cliente")||"").trim() || "Consumidor final";
     nif = (val("ft-nif")||"").trim();
-    vendedor = nomeColabDe(val("ft-vendedor"));
+    vendedor = vendedorActual().nome;
     pagamento = val("ft-pagamento") || "numerario";
     parcelas = pagamento==="parcelada" ? Math.max(2, parseInt(val("ft-prest"),10)||3) : 0;
     bruto = round2(ftItens.reduce((s,l)=>s+l.qtd*l.preco,0));
@@ -7177,7 +7338,7 @@ renderSelAno();
 if(sessao && db.utilizadores.some(u=>u.id===sessao.id)){
   document.getElementById("login-wrap").classList.add("off");
   aplicarPermissoes();
-  irPara(ehAdmin() ? "painel" : "pedidos");
+  irPara(ehAdmin() ? "painel" : (ehContabilista() ? "contabilidade" : "pedidos"));
   renderAll();
   analisePedido();
   rearmarInatividade();
